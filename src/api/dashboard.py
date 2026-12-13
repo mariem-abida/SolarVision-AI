@@ -185,7 +185,8 @@ def _mlflow(root):
         "status": "not_configured", "source": "mlflow.db", "experiments": [],
         "runs": [], "registry": [], "explanation": "No local MLflow SQLite store is available.",
     }
-    database = root / "mlflow.db"
+    # SOLARVISION_MLFLOW_DB: read-only registry copy mounted in Kubernetes (the real mlflow.db is never packaged).
+    database = Path(os.environ["SOLARVISION_MLFLOW_DB"]) if os.getenv("SOLARVISION_MLFLOW_DB") else root / "mlflow.db"
     if not database.is_file():
         return result
     try:
@@ -217,10 +218,15 @@ def _mlflow(root):
                 })
             # Older MLflow databases can legitimately lack the registry tables.
             tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+            aliases = {}
+            if "registered_model_aliases" in tables:
+                for row in connection.execute("SELECT name, alias, version FROM registered_model_aliases LIMIT 500"):
+                    aliases.setdefault((row["name"], str(row["version"])), []).append(row["alias"])
             if "model_versions" in tables:
                 result["registry"] = [
                     {"name": row["name"], "version": row["version"], "stage": row["current_stage"],
-                     "status": row["status"], "run_id": row["run_id"]}
+                     "status": row["status"], "run_id": row["run_id"],
+                     "aliases": sorted(aliases.get((row["name"], str(row["version"])), []))}
                     for row in connection.execute(
                         "SELECT name, version, current_stage, status, run_id FROM model_versions ORDER BY creation_time DESC LIMIT 100"
                     )
@@ -231,6 +237,17 @@ def _mlflow(root):
         result.update(status="unavailable", experiments=[], runs=[], registry=[],
                       explanation="The local MLflow store could not be read or has an unsupported schema.")
     return result
+
+
+def _lock_hash(root, source):
+    """md5 of an output declared by a dvc.yaml stage, read from dvc.lock (no .dvc sidecar for those)."""
+    try:
+        text = _read_text(root / "dvc.lock")
+    except (OSError, UnicodeError, ValueError):
+        return None
+    pattern = r"-\s*path:\s*" + re.escape(source) + r"\s+hash:\s*md5\s+md5:\s*([a-f0-9]{32})"
+    found = re.search(pattern, text)
+    return found.group(1) if found else None
 
 
 def _checkpoints(root):
@@ -244,7 +261,7 @@ def _checkpoints(root):
         result.append({
             "id": identifier, "name": name, "path": source, "available": size is not None,
             "size_bytes": size, "modified_at": _modified(path),
-            "dvc_version": _dvc_metadata(root / f"{source}.dvc")["version"],
+            "dvc_version": _dvc_metadata(root / f"{source}.dvc")["version"] or _lock_hash(root, source),
             # Configured inference role, not proof that a model is loaded in memory.
             "deployed": deployed,
         })
@@ -430,7 +447,26 @@ def hardware_metrics():
 
 @router.get("/dashboard")
 def dashboard():
-    return build_dashboard()
+    data = build_dashboard()
+    # Live-only section (never part of the frozen public snapshot): real Prefect API or explicit unavailability.
+    mlops = data.get("mlops") if isinstance(data, dict) else None
+    if not isinstance(mlops, dict):
+        return data
+    try:
+        from src.orchestration.status import ct_status, delivery_status, prefect_status
+
+        mlops["prefect"] = prefect_status()
+        for key, reader in (("delivery", delivery_status), ("continuous_training", ct_status)):
+            try:
+                mlops[key] = reader()
+            except Exception:  # noqa: BLE001 - a broken local record must never break the dashboard
+                mlops[key] = {"status": "unavailable", "explanation": f"{key} records could not be read in this runtime."}
+    except ImportError:  # slim runtime image without the optional HTTP client
+        mlops["prefect"] = {
+            "status": "unavailable", "api_url": "", "ui_url": "", "runs": [],
+            "explanation": "Prefect status client is not installed in this runtime.",
+        }
+    return data
 
 
 @router.get("/monitoring")

@@ -1,0 +1,19 @@
+# Explicit allow-list for Dockerfile.mlops (datasets, weights, databases, credentials and backups never enter the context).
+**
+!Dockerfile.mlops
+!requirements.txt
+!requirements-mlops.txt
+!constraints-mlops.txt
+!src/
+!src/**
+!scripts/
+!scripts/make_ci_data.py
+!scripts/retrain.py
+!configs/
+!configs/**
+!params.yaml
+!monitoring/
+!monitoring/references/
+!monitoring/references/**
+**/__pycache__/
+**/*.py[cod]

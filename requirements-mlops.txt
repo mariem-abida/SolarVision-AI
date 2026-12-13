@@ -1,0 +1,7 @@
+# MLOps/orchestration runtime used by DVC, MLflow registry and Prefect tests/flows (phases 6-8).
+# Installed on top of requirements.txt under constraints-cpu.txt (CPU-only, no GPU, no private weights).
+mlflow==3.17.0
+dvc==3.67.1
+prefect==3.8.8
+# Prefect 3.8.8's scheduler fails with SQLAlchemy 2.1.x ("Can't evaluate bulk DML statement").
+sqlalchemy==2.0.59

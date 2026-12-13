@@ -1,0 +1,44 @@
+# SolarVision MLOps platform image (phase 10): Prefect server/worker, MLflow server, pipeline exporter and the registry-mode API for Kind.
+# Same base digest as the API image. Dependencies: requirements.txt + requirements-mlops.txt under constraints-mlops.txt
+# (FastAPI 0.143.0, the version validated with Prefect 3.8.8; constraints-cpu.txt is untouched and keeps serving the production API image).
+# Build:  docker build -f Dockerfile.mlops -t solarvision-mlops:<version> .   (scripts/k8s_final.py build does it)
+FROM python:3.11-slim@sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535
+
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    YOLO_CONFIG_DIR=/tmp/Ultralytics \
+    PREFECT_HOME=/data/prefect \
+    PREFECT_SERVER_ANALYTICS_ENABLED=false \
+    SOLARVISION_HISTORY_DB=/app/storage/inspections.sqlite3 \
+    SOLARVISION_MONITOR_DB=/app/storage/monitoring.sqlite3 \
+    SOLARVISION_MONITOR_REFERENCES=/app/monitoring/references
+
+RUN apt-get update && apt-get install -y --no-install-recommends libglib2.0-0 libgl1 libgomp1 git \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt requirements-mlops.txt constraints-mlops.txt ./
+RUN pip install --no-cache-dir "pip==26.3" "setuptools==79.0.1" "wheel==0.46.3" && \
+    pip install --no-cache-dir \
+      --constraint constraints-mlops.txt \
+      --extra-index-url https://download.pytorch.org/whl/cpu \
+      -r requirements.txt -r requirements-mlops.txt && \
+    pip check
+
+COPY src/ ./src/
+COPY scripts/make_ci_data.py scripts/make_ci_data.py
+COPY scripts/retrain.py scripts/retrain.py
+COPY configs/ ./configs/
+COPY params.yaml ./params.yaml
+COPY monitoring/references/ ./monitoring/references/
+RUN mkdir -p /app/storage /data/prefect /app/.prefect/state
+
+ARG APP_VERSION=dev
+ARG GIT_SHA=unknown
+ENV SOLARVISION_APP_VERSION=${APP_VERSION} \
+    SOLARVISION_GIT_SHA=${GIT_SHA}
+LABEL org.opencontainers.image.title="solarvision-mlops" \
+      org.opencontainers.image.version="${APP_VERSION}" \
+      org.opencontainers.image.revision="${GIT_SHA}"
+EXPOSE 8000 4200 5000 9108
+CMD ["python", "-c", "print('solarvision-mlops: set a command (prefect server | mlflow server | exporter | uvicorn)')"]

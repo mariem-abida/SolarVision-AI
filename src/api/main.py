@@ -27,10 +27,16 @@ from src.api.contracts import HistoryImport, Inspection, Prediction
 from src.api.dashboard import request_metrics
 from src.api.dashboard import router as dashboard_router
 from src.api.history import get_preview, list_inspections, save_inspection
+from src.api.monitoring_ml import router as monitoring_ml_router
+from src.inference import serving
 from src.inference.pipeline import SolarVisionPipeline
+from src.monitoring import metrics as prom
+from src.monitoring import runtime as monitor
+from src.monitoring.evaluator import Evaluator
 
 logger = logging.getLogger(__name__)
 pipeline = None
+evaluator = Evaluator()
 inference_lock = threading.Lock()
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".tif", ".tiff"}
 MAX_FILE_SIZE = 20 * 1024 * 1024
@@ -41,11 +47,16 @@ MAX_PIXELS = 25_000_000
 async def lifespan(app: FastAPI):
     global pipeline
     try:
-        pipeline = await run_in_threadpool(SolarVisionPipeline)
+        # Default: historical paths. SOLARVISION_MODEL_SOURCE=registry: verified champion aliases only.
+        selected = await run_in_threadpool(serving.serving_paths)
+        pipeline = await run_in_threadpool(SolarVisionPipeline if selected is None else (lambda: SolarVisionPipeline(selected)))
     except Exception:
         logger.exception("Model loading failed; health and dashboard remain available")
         pipeline = None
+    prom.set_models(serving.describe(), model_availability())
+    evaluator.start()
     yield
+    evaluator.close()
     pipeline = None
 
 
@@ -68,6 +79,7 @@ app.add_middleware(
 )
 
 app.include_router(dashboard_router)
+app.include_router(monitoring_ml_router)
 
 
 @app.middleware("http")
@@ -86,6 +98,8 @@ async def monitor_requests(request: Request, call_next):
             status,
             (perf_counter() - started) * 1000,
         )
+        # Prometheus labels use the route TEMPLATE only (never the raw path) to keep cardinality bounded.
+        prom.observe_http(request.method, getattr(route, "path", "unmatched"), status, perf_counter() - started)
 
 
 def open_upload_image(source: io.BytesIO):
@@ -188,6 +202,18 @@ def health():
     }
 
 
+@app.get("/metrics", include_in_schema=False)
+def prometheus_metrics():
+    body, content_type = prom.render()
+    return Response(body, media_type=content_type)
+
+
+@app.get("/version")
+def version():
+    # Read-only deployment identity (set by the image/manifest), used by post-deployment smoke tests.
+    return serving.describe()
+
+
 @app.get(
     "/ready", responses={503: {"description": "Required inference models unavailable"}}
 )
@@ -219,6 +245,7 @@ def run_inference(mode, path):
 async def predict_image(mode: str, file: UploadFile):
     request_started_at = perf_counter()
     if not model_availability().get(mode, False):
+        monitor.failure(mode, RuntimeError("unavailable"), perf_counter() - request_started_at, "model_unavailable")
         raise HTTPException(
             503, "Models unavailable. Check trained checkpoints and server logs."
         )
@@ -251,11 +278,13 @@ async def predict_image(mode: str, file: UploadFile):
             prediction.request_duration_ms = round(
                 (perf_counter() - request_started_at) * 1000, 3
             )
+        monitor.success(mode, prediction, preview, width, height, perf_counter() - request_started_at)
         return prediction
     except HTTPException:
         raise
     except Exception as exc:
         logger.exception("Inference failed for %s", mode)
+        monitor.failure(mode, exc, perf_counter() - request_started_at)
         raise HTTPException(500, "Model inference failed. Check server logs.") from exc
     finally:
         path.unlink(missing_ok=True)

@@ -9,5 +9,9 @@
 !src/**
 !configs/
 !configs/dashboard-snapshot.json
+!configs/monitoring.yaml
+!monitoring/
+!monitoring/references/
+!monitoring/references/**
 **/__pycache__/
 **/*.py[cod]

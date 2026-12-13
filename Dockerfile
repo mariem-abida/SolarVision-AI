@@ -32,7 +32,22 @@ ENV SOLARVISION_DASHBOARD_SNAPSHOT=/app/configs/dashboard-snapshot.json
 COPY configs/dashboard-snapshot.json ./configs/dashboard-snapshot.json
 RUN python -c "from pathlib import Path; from src.api.dashboard_snapshot import read_snapshot; _, info = read_snapshot(Path('/app'), Path('/app/configs/dashboard-snapshot.json')); assert info['status'] == 'valid', info['explanation']"
 
+# Phase 9 monitoring: thresholds and the versioned per-domain drift references (descriptor statistics only, no images).
+COPY configs/monitoring.yaml ./configs/monitoring.yaml
+COPY monitoring/references/ ./monitoring/references/
+ENV SOLARVISION_MONITOR_DB=/app/storage/monitoring.sqlite3 \
+    SOLARVISION_MONITOR_REFERENCES=/app/monitoring/references
+
 RUN mkdir -p /app/storage
+
+# Immutable identity of this build (git commit based), reported by GET /version and image labels.
+ARG APP_VERSION=dev
+ARG GIT_SHA=unknown
+ENV SOLARVISION_APP_VERSION=${APP_VERSION} \
+    SOLARVISION_GIT_SHA=${GIT_SHA}
+LABEL org.opencontainers.image.title="solarvision-api" \
+      org.opencontainers.image.version="${APP_VERSION}" \
+      org.opencontainers.image.revision="${GIT_SHA}"
 
 EXPOSE 8000
 

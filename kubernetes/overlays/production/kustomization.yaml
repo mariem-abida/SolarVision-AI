@@ -1,0 +1,13 @@
+# "Production" = the existing local deployment in namespace `solarvision` (unchanged names, PVC and mounts).
+# Only reached by `scripts/cd_deploy.py promote` after a verified staging release and explicit confirmation.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: solarvision
+resources:
+  - ../../solarvision-api.yaml
+  - ../../solarvision-frontend.yaml
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: solarvision
+      solarvision/environment: production
+    includeSelectors: false

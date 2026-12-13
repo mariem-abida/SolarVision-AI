@@ -59,7 +59,9 @@ def allowed_sources():
 def _public_payload(data):
     """Reconstruct the fixed public contract; never copy arbitrary MLflow fields."""
     mlops = data["mlops"]
-    registry = [row for row in mlops["mlflow"]["registry"] if row["name"] in PUBLIC_MODELS]
+    # "aliases" is a live-dashboard extra; the frozen public snapshot contract excludes it.
+    registry = [{key: value for key, value in row.items() if key != "aliases"}
+                for row in mlops["mlflow"]["registry"] if row["name"] in PUBLIC_MODELS]
     run_ids = {row["run_id"] for row in registry}
     experiments = [row for row in mlops["mlflow"]["experiments"] if row["name"] in PUBLIC_EXPERIMENTS]
     experiment_ids = {row["id"] for row in experiments}

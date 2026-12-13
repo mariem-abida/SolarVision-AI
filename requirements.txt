@@ -7,3 +7,4 @@ numpy
 timm
 ultralytics
 psutil
+prometheus-client==0.26.0
