@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-22T11:29:54.955197+00:00",
-  "manifest_sha256": "ad50568ae397ebfb5d7ddb4e60cebcbe674ccbba0aeedb0c151c8bc1247d1c4f",
+  "generated_at": "2026-12-13T10:49:05.997014+00:00",
+  "manifest_sha256": "555cb60995226a3e1b938c56eb6c930ebda1e16c5dfeedccdafaced49d8fe38e",
   "payload": {
     "datasets": [
       {
@@ -322,7 +322,12 @@
             "end_time": 1795210630045,
             "experiment_id": "2",
             "id": "84f053fc93e9478888e4cc71439df218",
-            "metrics": {},
+            "metrics": {
+              "test_map50": 0.5874744062879207,
+              "test_map50_95": 0.369908706695241,
+              "test_precision": 0.5705434740973279,
+              "test_recall": 0.6337386018237082
+            },
             "name": "Registry-YOLO11n-Defects",
             "start_time": 1795210624343,
             "status": "FINISHED"
@@ -331,7 +336,12 @@
             "end_time": 1795210532495,
             "experiment_id": "2",
             "id": "87c4082f861447ecafac3c3bc150bb72",
-            "metrics": {},
+            "metrics": {
+              "test_map50": 0.9947295494872247,
+              "test_map50_95": 0.8775077829952705,
+              "test_precision": 0.9898189778353884,
+              "test_recall": 0.9874427621559605
+            },
             "name": "Registry-YOLO11n-Panels",
             "start_time": 1795210526620,
             "status": "FINISHED"
@@ -340,7 +350,12 @@
             "end_time": 1795210407817,
             "experiment_id": "1",
             "id": "c0b6adae9c18495e9e7f7d3621c4c11d",
-            "metrics": {},
+            "metrics": {
+              "test_accuracy": 0.8676207513416816,
+              "test_macro_f1": 0.8071172547462255,
+              "test_macro_precision": 0.7983386807855201,
+              "test_macro_recall": 0.8215239079793875
+            },
             "name": "Registry-ViT-Tiny-PVF10",
             "start_time": 1795210399547,
             "status": "FINISHED"
@@ -349,7 +364,12 @@
             "end_time": 1795210202675,
             "experiment_id": "1",
             "id": "de01e665d2864cbcae311848d022e92b",
-            "metrics": {},
+            "metrics": {
+              "test_accuracy": 0.9069767441860465,
+              "test_macro_f1": 0.8502329882415948,
+              "test_macro_precision": 0.8404279529993817,
+              "test_macro_recall": 0.8675758868224621
+            },
             "name": "Registry-ResNet18-PVF10",
             "start_time": 1795210185441,
             "status": "FINISHED"
@@ -516,7 +536,7 @@
       ]
     }
   },
-  "payload_sha256": "7388a3524fcb6edf4bb25b7526775cb8ffd00a424964731e9bdfca973258b2b3",
+  "payload_sha256": "8b8487bcd48b7f94addc3c2b60daa79f883c66e475e245b74c01f6e2388ae1af",
   "schema_version": 1,
   "sources": [
     {
@@ -529,7 +549,7 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "f6051718891042b15ec08cd69f64ad9bba36b6fb8925d6ce592607eb2456fa28"
+      "sha256": "c9bf66b24cfc516113c9169545536c7c252eca88b381477ee24f7786f4231f87"
     },
     {
       "path": "data/processed/pvf10_grouped/split_summary.json",
@@ -565,15 +585,7 @@
     },
     {
       "path": "mlflow.db",
-      "sha256": "60b5a677f44486760b419687059ca2f3c0e39b8f39a93372cd0bf5d72bf3ab2d"
-    },
-    {
-      "path": "models/classification/resnet18_best.pth.dvc",
-      "sha256": "1892631b2bb5c30ccdaa2c9434ff418293d3142abe3bde4a65747639d2fc48e9"
-    },
-    {
-      "path": "models/classification/vit_tiny_best.pth.dvc",
-      "sha256": "1b8f13b59a38653fc5ef17a66980d493b59d1e93c4877aee8cf76b15a89937b0"
+      "sha256": "e78713ac9ab15ba64b593399b1ac3b91c1cd80df522235fbb0cb9450823461d8"
     },
     {
       "path": "reports/classification/resnet18/test_metrics.json",
@@ -600,20 +612,12 @@
       "sha256": "7c75fb08ced9b3fc3202a6e8892f1905e8c05f2dddf2b3d8185b5edfc4d383e7"
     },
     {
-      "path": "runs/detect/runs/solarvision/panel_detection_full/weights/best.pt.dvc",
-      "sha256": "11dfc0f1ded12c8f35fcc7d850f312e756c65a5a76a1e1e5d07d02773543ccec"
-    },
-    {
       "path": "runs/detect/runs/solarvision/panel_detection_pilot/results.csv",
       "sha256": "1a8e309be2058a91c15cffa467b458672c07b4dd6101c9e1b232c37098625e0c"
     },
     {
       "path": "runs/solarvision/defect_detection_full-2/results.csv",
       "sha256": "939dfd8adede8a8b280fb967f39f42981ddb5c09a0e524cac36eb17b5009abe1"
-    },
-    {
-      "path": "runs/solarvision/defect_detection_full-2/weights/best.pt.dvc",
-      "sha256": "0918e98e849062dcad61c50f1518233f876edf56598674d3dce04c8d65c747d2"
     },
     {
       "path": "runs/solarvision/defect_detection_full/results.csv",

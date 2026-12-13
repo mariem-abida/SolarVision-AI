@@ -18,6 +18,12 @@ ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=8081 \
     SOLARVISION_PUBLIC_API_BASE_URL=http://127.0.0.1:8000
+ARG APP_VERSION=dev
+ARG GIT_SHA=unknown
+ENV SOLARVISION_APP_VERSION=${APP_VERSION}
+LABEL org.opencontainers.image.title="solarvision-frontend" \
+      org.opencontainers.image.version="${APP_VERSION}" \
+      org.opencontainers.image.revision="${GIT_SHA}"
 COPY --from=build --chown=node:node /app/.output ./.output
 USER node
 EXPOSE 8081

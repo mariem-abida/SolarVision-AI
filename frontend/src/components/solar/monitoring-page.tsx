@@ -18,12 +18,13 @@ import {
   Tooltip,
 } from "recharts";
 import { Button } from "@/components/ui/button";
-import { bytes, useMonitoring } from "@/lib/solar/dashboard";
+import { bytes, useMonitoring, useMonitoringMl } from "@/lib/solar/dashboard";
 import { useWorkspace } from "./workspace";
 import { Badge, EmptyState, MetricCard, PageIntro, SectionHeading } from "./common";
 export function MonitoringPage() {
   const { healthState: health, checkHealth, preferences } = useWorkspace();
   const { data, error, isPending, isFetching, refetch } = useMonitoring();
+  const ml = useMonitoringMl();
   const requests = data?.requests;
   const hardware = data?.hardware;
   const recent =
@@ -288,6 +289,166 @@ export function MonitoringPage() {
           <span>{hardware.explanation}</span>
         </div>
       )}
+      <MlMonitoring ml={ml.data} error={ml.error} />
     </>
+  );
+}
+function MlMonitoring({
+  ml,
+  error,
+}: {
+  ml: ReturnType<typeof useMonitoringMl>["data"];
+  error: Error | null;
+}) {
+  return (
+    <section aria-label="Model monitoring stack">
+      <SectionHeading
+        title="Monitoring stack and model monitoring"
+        subtitle="Prometheus, Alertmanager and Grafana status, drift, supervised quality and active alerts"
+      />
+      {error && (
+        <div role="alert" className="error-banner">
+          {error.message}
+        </div>
+      )}
+      {ml && (
+        <>
+          <div className="integration-grid">
+            {Object.entries(ml.services).map(([name, service]) => (
+              <article className="metadata-card" key={name}>
+                <div className="integration-head">
+                  <Server size={22} />
+                  <Badge tone={service.status === "available" ? "green" : "amber"}>
+                    {service.status === "available" ? "Available" : "Stopped / unreachable"}
+                  </Badge>
+                </div>
+                <h3>{name}</h3>
+                <p>{service.url}</p>
+              </article>
+            ))}
+          </div>
+          <p className="text-note">
+            Dashboards:{" "}
+            {ml.dashboards.map((dashboard, index) => (
+              <span key={dashboard.url}>
+                {index > 0 && " · "}
+                <a href={dashboard.url} target="_blank" rel="noreferrer">
+                  {dashboard.title}
+                </a>
+              </span>
+            ))}
+            . Data origin of this view: {ml.origin}.
+          </p>
+          <h3>Active alerts</h3>
+          {ml.alerts.status !== "available" ? (
+            <p className="text-note">{ml.alerts.explanation}</p>
+          ) : ml.alerts.active.length === 0 ? (
+            <p className="text-note">No active alert.</p>
+          ) : (
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>ALERT</th>
+                    <th>SEVERITY</th>
+                    <th>SCOPE</th>
+                    <th>SINCE</th>
+                    <th>SUMMARY</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ml.alerts.active.map((alert) => (
+                    <tr key={`${alert.name}-${alert.scope}-${alert.since}`}>
+                      <td>{alert.name}</td>
+                      <td>{alert.severity ?? "—"}</td>
+                      <td>{alert.scope === "test" ? "test (validation)" : alert.scope}</td>
+                      <td>{alert.since ? new Date(alert.since).toLocaleString() : "—"}</td>
+                      <td>{alert.summary ?? "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <h3>Inference counters</h3>
+          <p className="text-note">
+            {Object.keys(ml.inference.models).length === 0
+              ? "No prediction handled since the API process started."
+              : Object.entries(ml.inference.models)
+                  .map(([model, count]) => `${model}: ${count.ok} ok, ${count.error} failed`)
+                  .join(" · ")}{" "}
+            (since {ml.inference.since}). Predictions in the persistent log:{" "}
+            {Object.entries(ml.predictions_logged)
+              .map(([task, count]) => `${task} ${count}`)
+              .join(", ") || "none"}
+            .
+          </p>
+          <h3>Drift (data = inputs, prediction = outputs)</h3>
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>DOMAIN</th>
+                  <th>REFERENCE</th>
+                  <th>DATA DRIFT</th>
+                  <th>PREDICTION DRIFT</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(ml.drift).map(([domain, row]) => (
+                  <tr key={domain}>
+                    <td>{domain}</td>
+                    <td>{row.reference_version ?? "missing"}</td>
+                    <td>
+                      {row.data.state}
+                      {row.data.pending !== undefined && ` (${row.data.pending} pending)`}
+                    </td>
+                    <td>
+                      {row.prediction.state}
+                      {row.prediction.pending !== undefined &&
+                        ` (${row.prediction.pending} pending)`}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <h3>Supervised model quality</h3>
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>MODEL</th>
+                  <th>STATE</th>
+                  <th>LABELLED SAMPLES</th>
+                  <th>METRICS</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(ml.quality).map(([model, row]) => (
+                  <tr key={model}>
+                    <td>{model}</td>
+                    <td>{row.state}</td>
+                    <td>{row.n_labeled}</td>
+                    <td>
+                      {row.metrics
+                        ? Object.entries(row.metrics)
+                            .filter(([, value]) => typeof value === "number")
+                            .map(([name, value]) => `${name} ${Number(value).toFixed(3)}`)
+                            .join(" · ")
+                        : "Unavailable (no real ground truth)"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-note">
+            Quality is computed only from real ground-truth labels; the mean confidence of
+            predictions is never shown as accuracy. Drift is not proof of concept drift.
+          </p>
+        </>
+      )}
+    </section>
   );
 }

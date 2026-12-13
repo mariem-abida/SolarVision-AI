@@ -137,6 +137,106 @@ export const dashboardSchema = z.object({
       execution_status: z.literal("not_checked").optional(),
       metadata_source: metadataSource.optional(),
     }),
+    prefect: z
+      .object({
+        status: z.enum(["available", "unavailable"]),
+        api_url: z.string(),
+        ui_url: z.string(),
+        explanation: z.string(),
+        runs: z.array(
+          z.object({
+            id: z.string(),
+            name: z.string(),
+            flow: z.string(),
+            state: z.string().nullable(),
+            state_type: z.string().nullable(),
+            start_time: z.string().nullable(),
+            duration_seconds: z.number().nullable(),
+            url: z.string(),
+          }),
+        ),
+      })
+      .optional(),
+    delivery: z
+      .object({
+        status: z.enum(["available", "unavailable"]),
+        explanation: z.string(),
+        ci: z
+          .object({
+            status: z.string().nullable(),
+            version: z.string().nullable(),
+            finished: z.string().nullable(),
+            stages: z.array(z.object({ name: z.string(), ok: z.boolean(), seconds: z.number() })),
+          })
+          .nullable()
+          .optional(),
+        image: z
+          .object({
+            version: z.string().nullable(),
+            pushed: z.boolean().nullable(),
+            built_at: z.string().nullable(),
+            ids: z.record(z.string(), z.string()),
+          })
+          .nullable()
+          .optional(),
+        deployments: z
+          .array(
+            z.object({
+              env: z.string(),
+              namespace: z.string().nullable(),
+              version: z.string().nullable(),
+              status: z.string().nullable(),
+              at: z.string().nullable(),
+              note: z.string().optional(),
+              rolled_back_to: z.string().nullable().optional(),
+            }),
+          )
+          .optional(),
+      })
+      .optional(),
+    continuous_training: z
+      .object({
+        status: z.enum(["available", "unavailable"]),
+        explanation: z.string(),
+        duplicates_ignored: z.number().optional(),
+        events: z
+          .array(
+            z.object({
+              event_id: z.string(),
+              received_at: z.number().nullable(),
+              trigger: z.string(),
+              model: z.string(),
+              profile: z.string(),
+              source: z.string().nullable(),
+              synthetic: z.number(),
+              reason: z.string().nullable(),
+              status: z.string(),
+              outcome: z.string().nullable(),
+              run_id: z.string().nullable(),
+              scope: z.string().optional(),
+            }),
+          )
+          .optional(),
+        counts: z.object({ real: z.number(), test: z.number() }).optional(),
+        registry: z
+          .array(
+            z.object({
+              model: z.string(),
+              champion: z.union([z.string(), z.number()]).nullable(),
+              versions: z.array(
+                z.object({
+                  version: z.union([z.string(), z.number()]),
+                  status: z.string().nullable(),
+                  eligible: z.string().nullable(),
+                  run_kind: z.string().nullable(),
+                  champion: z.boolean(),
+                }),
+              ),
+            }),
+          )
+          .optional(),
+      })
+      .optional(),
   }),
 });
 export const monitoringSchema = z.object({
@@ -186,6 +286,73 @@ export const monitoringSchema = z.object({
     explanation: z.string().nullable(),
   }),
 });
+const driftStateSchema = z.object({
+  state: z.string(),
+  pending: z.number().optional(),
+  consecutive: z.number().optional(),
+  required_windows: z.number().optional(),
+  windows_evaluated: z.number().optional(),
+  last_window: z
+    .object({ n: z.number(), state: z.string(), drifted_features: z.array(z.string()) })
+    .nullable()
+    .optional(),
+});
+export const monitoringMlSchema = z.object({
+  generated_at: z.string(),
+  origin: z.string(),
+  services: z.record(z.string(), z.object({ status: z.string(), url: z.string() })),
+  alerts: z.object({
+    status: z.string(),
+    explanation: z.string().optional(),
+    active: z.array(
+      z.object({
+        name: z.string().nullable(),
+        severity: z.string().nullable(),
+        scope: z.string(),
+        since: z.string().nullable(),
+        summary: z.string().nullable(),
+      }),
+    ),
+  }),
+  inference: z.object({
+    status: z.string(),
+    since: z.string(),
+    models: z.record(z.string(), z.object({ ok: z.number(), error: z.number() })),
+  }),
+  predictions_logged: z.record(z.string(), z.number()),
+  drift: z.record(
+    z.string(),
+    z.object({
+      reference_version: z.string().nullable(),
+      data: driftStateSchema,
+      prediction: driftStateSchema,
+    }),
+  ),
+  quality: z.record(
+    z.string(),
+    z.object({
+      state: z.string(),
+      n_labeled: z.number(),
+      metrics: z.record(z.string(), z.unknown()).nullable(),
+      explanation: z.string().optional(),
+    }),
+  ),
+  dashboards: z.array(z.object({ title: z.string(), url: z.string() })),
+  continuous_training: z.object({
+    real_events: z.array(
+      z.object({
+        event_id: z.string(),
+        trigger: z.string(),
+        model: z.string(),
+        status: z.string(),
+        outcome: z.string().nullable(),
+      }),
+    ),
+    counts: z.object({ real: z.number(), test: z.number() }),
+    explanation: z.string(),
+  }),
+});
+export type MonitoringMl = z.infer<typeof monitoringMlSchema>;
 export type Evaluation = z.infer<typeof evaluationSchema>;
 export type Dashboard = z.infer<typeof dashboardSchema>;
 export type Monitoring = z.infer<typeof monitoringSchema>;
@@ -241,6 +408,17 @@ export function useMonitoring() {
     queryKey: ["solarvision-monitoring", preferences.apiUrl],
     queryFn: ({ signal }) =>
       readDashboard(preferences.apiUrl, "/monitoring", monitoringSchema, signal),
+    enabled: ready,
+    retry: false,
+    refetchInterval: 15000,
+  });
+}
+export function useMonitoringMl() {
+  const { preferences, ready } = useWorkspace();
+  return useQuery({
+    queryKey: ["solarvision-monitoring-ml", preferences.apiUrl],
+    queryFn: ({ signal }) =>
+      readDashboard(preferences.apiUrl, "/monitoring/ml", monitoringMlSchema, signal),
     enabled: ready,
     retry: false,
     refetchInterval: 15000,

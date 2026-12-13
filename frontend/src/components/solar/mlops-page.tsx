@@ -311,6 +311,204 @@ export function MlopsPage() {
               </div>
             </section>
           )}
+          {mlops.prefect && (
+            <section className="content-section" aria-label="Prefect orchestration">
+              <SectionHeading
+                title="Prefect orchestration"
+                subtitle={`Live API · ${mlops.prefect.api_url}`}
+              />
+              <p className="text-note">
+                <Badge tone={mlops.prefect.status === "available" ? "green" : "muted"}>
+                  {mlops.prefect.status === "available" ? "Available" : "Unavailable"}
+                </Badge>{" "}
+                {mlops.prefect.explanation}{" "}
+                {mlops.prefect.status === "available" && (
+                  <a href={mlops.prefect.ui_url} target="_blank" rel="noreferrer">
+                    Open Prefect UI
+                  </a>
+                )}
+              </p>
+              {mlops.prefect.status === "available" &&
+                (mlops.prefect.runs.length > 0 ? (
+                  <div className="table-wrap">
+                    <table className="data-table">
+                      <thead>
+                        <tr>
+                          <th>FLOW</th>
+                          <th>RUN</th>
+                          <th>STATE</th>
+                          <th>STARTED</th>
+                          <th>DURATION</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {mlops.prefect.runs.map((run) => (
+                          <tr key={run.id}>
+                            <td>{run.flow}</td>
+                            <td>
+                              <a href={run.url} target="_blank" rel="noreferrer">
+                                {run.name}
+                              </a>
+                            </td>
+                            <td>{run.state ?? "Unknown"}</td>
+                            <td>
+                              {run.start_time ? new Date(run.start_time).toLocaleString() : "—"}
+                            </td>
+                            <td>
+                              {run.duration_seconds == null
+                                ? "—"
+                                : `${run.duration_seconds.toFixed(1)} s`}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="text-note">No workflow has been executed yet.</p>
+                ))}
+            </section>
+          )}
+          {mlops.delivery && (
+            <section className="content-section" aria-label="CI/CD delivery">
+              <SectionHeading title="CI/CD delivery" subtitle="Local release records" />
+              <p className="text-note">
+                <Badge tone={mlops.delivery.status === "available" ? "green" : "muted"}>
+                  {mlops.delivery.status === "available" ? "Available" : "Unavailable"}
+                </Badge>{" "}
+                {mlops.delivery.explanation}
+              </p>
+              {mlops.delivery.ci && (
+                <p className="text-note">
+                  Last local CI: {mlops.delivery.ci.status ?? "unknown"} for{" "}
+                  {mlops.delivery.ci.version ?? "unknown version"} (
+                  {mlops.delivery.ci.stages
+                    .map((stage) => `${stage.name}:${stage.ok ? "ok" : "FAIL"}`)
+                    .join(", ")}
+                  )
+                </p>
+              )}
+              {mlops.delivery.image && (
+                <p className="text-note">
+                  Built images: {mlops.delivery.image.version ?? "unknown"} · published to a
+                  registry: {mlops.delivery.image.pushed ? "yes" : "no"}
+                </p>
+              )}
+              {mlops.delivery.deployments && mlops.delivery.deployments.length > 0 && (
+                <div className="table-wrap">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>ENVIRONMENT</th>
+                        <th>NAMESPACE</th>
+                        <th>VERSION</th>
+                        <th>STATUS</th>
+                        <th>AT</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {mlops.delivery.deployments.map((item) => (
+                        <tr key={item.env}>
+                          <td>{item.env}</td>
+                          <td>{item.namespace ?? "Unavailable"}</td>
+                          <td>{item.version ?? "Unavailable"}</td>
+                          <td>{item.status ?? "Unavailable"}</td>
+                          <td>{item.at ?? "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          )}
+          {mlops.continuous_training && (
+            <section className="content-section" aria-label="Continuous training">
+              <SectionHeading
+                title="Continuous training"
+                subtitle="Triggers, champion and candidates"
+              />
+              <p className="text-note">
+                <Badge tone={mlops.continuous_training.status === "available" ? "green" : "muted"}>
+                  {mlops.continuous_training.status === "available" ? "Available" : "Unavailable"}
+                </Badge>{" "}
+                {mlops.continuous_training.explanation}
+                {mlops.continuous_training.counts
+                  ? ` Events: ${mlops.continuous_training.counts.real} real, ${mlops.continuous_training.counts.test} validation (test) — kept as execution proof, never mixed with real activity.`
+                  : ""}
+                {mlops.continuous_training.duplicates_ignored
+                  ? ` Duplicate deliveries ignored: ${mlops.continuous_training.duplicates_ignored}.`
+                  : ""}
+              </p>
+              {mlops.continuous_training.registry &&
+                mlops.continuous_training.registry.length > 0 && (
+                  <div className="table-wrap">
+                    <table className="data-table">
+                      <thead>
+                        <tr>
+                          <th>MODEL</th>
+                          <th>CHAMPION</th>
+                          <th>CANDIDATE VERSIONS (ELIGIBLE)</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {mlops.continuous_training.registry.map((row) => (
+                          <tr key={row.model}>
+                            <td>{row.model}</td>
+                            <td>{row.champion == null ? "None" : `v${row.champion}`}</td>
+                            <td>
+                              {row.versions.filter((v) => !v.champion).length === 0
+                                ? "None"
+                                : row.versions
+                                    .filter((v) => !v.champion)
+                                    .map((v) => `v${v.version} (${v.eligible ?? "undecided"})`)
+                                    .join(", ")}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              {mlops.continuous_training.events && mlops.continuous_training.events.length > 0 ? (
+                <div className="table-wrap">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>SCOPE</th>
+                        <th>TRIGGER</th>
+                        <th>MODEL</th>
+                        <th>REASON</th>
+                        <th>STATUS</th>
+                        <th>OUTCOME</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {mlops.continuous_training.events.map((event) => (
+                        <tr key={event.event_id}>
+                          <td>
+                            {event.scope === "test" ? "test (validation)" : (event.scope ?? "real")}
+                          </td>
+                          <td>
+                            {event.trigger}
+                            {event.synthetic ? " (test signal)" : ""}
+                          </td>
+                          <td>
+                            {event.model} · {event.profile}
+                          </td>
+                          <td>{event.reason || "—"}</td>
+                          <td>{event.status}</td>
+                          <td>{event.outcome ?? "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="text-note">No continuous-training trigger has been recorded yet.</p>
+              )}
+            </section>
+          )}
           <p className="text-note">Retrieved: {new Date(data.generated_at).toLocaleString()}</p>
         </>
       )}
