@@ -1,0 +1,12 @@
+# Eligibility policy used by the evaluation/registration flow. Eligibility is only a *decision*:
+# promotion (alias change) stays a separate, explicit `registry promote` step.
+# Floors are conservative gates chosen for this project; they are NOT the historical results
+# (historical champion: resnet18 macro_f1 0.8502, vit 0.8071, panel mAP50 0.9947, defect mAP50 0.5875).
+champion_alias: champion
+require_beating_champion: true     # candidate primary metric must exceed the champion's by min_delta
+smoke_is_never_eligible: true
+models:
+  resnet18: {metric: test_macro_f1, floor: 0.80, min_delta: 0.0}
+  vit:      {metric: test_macro_f1, floor: 0.75, min_delta: 0.0}
+  panel:    {metric: test_map50,    floor: 0.95, min_delta: 0.0}
+  defect:   {metric: test_map50,    floor: 0.50, min_delta: 0.0}
