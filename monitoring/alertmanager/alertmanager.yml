@@ -1,0 +1,27 @@
+# Alert routing to a LOCAL webhook sink (no external service, no secret). Test-scope alerts (the verification stack labels its
+# target scope=test) go to a separate receiver so validation never looks like a production alert.
+route:
+  receiver: sink-real
+  group_by: [alertname, scope]
+  group_wait: 10s            # batches alerts that start together
+  group_interval: 1m         # minimum delay between notifications of a changing group
+  repeat_interval: 4h        # cooldown: an unchanged firing alert is re-sent at most every 4 hours
+  routes:
+    - matchers: ['scope="test"']
+      receiver: sink-test
+
+receivers:
+  - name: sink-real
+    webhook_configs:
+      - url: http://alert-sink:9095/real
+        send_resolved: true
+  - name: sink-test
+    webhook_configs:
+      - url: http://alert-sink:9095/test
+        send_resolved: true
+
+inhibit_rules:
+  # When the API is down, latency/error/readiness alerts of the same scope are consequences, not separate incidents.
+  - source_matchers: ['alertname="SolarVisionApiDown"']
+    target_matchers: ['alertname=~"SolarVisionHighErrorRate|SolarVisionHighLatencyP95|SolarVisionApiNotReady"']
+    equal: [scope]

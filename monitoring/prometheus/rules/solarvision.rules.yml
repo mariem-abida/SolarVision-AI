@@ -1,0 +1,105 @@
+# Alert rules. Thresholds are deliberately conservative and every rule has a `for:` duration (anti-noise); Alertmanager
+# groups, de-duplicates (same fingerprint), and re-notifies at most every repeat_interval (cooldown).
+groups:
+  - name: solarvision-api
+    rules:
+      - alert: SolarVisionApiDown
+        expr: up{job="solarvision-api"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "SolarVision API is unreachable"
+          description: "Prometheus cannot scrape {{ $labels.instance }} (scope={{ $labels.scope }})."
+      - alert: SolarVisionApiNotReady
+        expr: solarvision_api_ready == 0
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "A served model is not loaded"
+          description: "GET /ready would answer 503: at least one of the three models is unavailable."
+      - alert: SolarVisionHighErrorRate
+        expr: |
+          sum by (scope)(rate(solarvision_http_requests_total{status=~"5.."}[5m]))
+            / sum by (scope)(rate(solarvision_http_requests_total[5m])) > 0.05
+          and sum by (scope)(rate(solarvision_http_requests_total[5m])) > 0.02
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "More than 5% of API requests fail with 5xx"
+          description: "5xx ratio {{ $value | humanizePercentage }} over 5 minutes (needs > 0.02 req/s, so an idle API cannot alert)."
+      - alert: SolarVisionHighLatencyP95
+        expr: |
+          histogram_quantile(0.95, sum by (le, scope)(rate(solarvision_http_request_duration_seconds_bucket{route=~"/predict/.*"}[5m]))) > 5
+          and sum by (scope)(rate(solarvision_http_requests_total{route=~"/predict/.*"}[5m])) > 0.02
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "p95 prediction latency above 5 s"
+          description: "p95 = {{ $value | humanizeDuration }} over 5 minutes."
+      - alert: SolarVisionHostCpuHigh
+        expr: solarvision_host_cpu_percent > 90
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Host CPU above 90% for 10 minutes"
+          description: "CPU {{ $value | printf \"%.0f\" }}% on the machine/VM running the API."
+      - alert: SolarVisionHostMemoryHigh
+        expr: solarvision_host_memory_percent > 92
+        for: 10m
+        labels: {severity: critical}
+        annotations:
+          summary: "Host memory above 92% for 10 minutes"
+          description: "Memory {{ $value | printf \"%.0f\" }}% on the machine/VM running the API."
+      - alert: SolarVisionGpuMemoryHigh
+        expr: solarvision_gpu_memory_used_bytes / solarvision_gpu_memory_total_bytes > 0.95
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "GPU memory above 95% for 10 minutes"
+          description: "GPU {{ $labels.gpu }} memory {{ $value | humanizePercentage }} used (series exist only when a GPU is readable)."
+  - name: solarvision-models
+    rules:
+      - alert: SolarVisionInferenceFailures
+        expr: sum by (task, scope)(increase(solarvision_inference_failures_total[10m])) >= 3
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "Repeated prediction failures"
+          description: "{{ $value | printf \"%.0f\" }} failed {{ $labels.task }} predictions in 10 minutes."
+      - alert: SolarVisionDataDriftConfirmed
+        expr: solarvision_drift_state{kind="data", state="drift_confirmed"} == 1
+        for: 1m
+        labels: {severity: warning, drift: data}
+        annotations:
+          summary: "Data drift confirmed on {{ $labels.domain }} inputs"
+          description: "The input image distribution drifted over several consecutive disjoint windows (not concept drift; no ground truth involved)."
+      - alert: SolarVisionPredictionDriftConfirmed
+        expr: solarvision_drift_state{kind="prediction", state="drift_confirmed"} == 1
+        for: 1m
+        labels: {severity: warning, drift: prediction}
+        annotations:
+          summary: "Prediction drift confirmed on {{ $labels.domain }} outputs"
+          description: "The model output distribution (classes / confidence / boxes per image) drifted over several consecutive windows."
+      - alert: SolarVisionModelQualityDegraded
+        expr: solarvision_model_quality_state{state="degraded"} == 1
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "Measured quality of {{ $labels.model }} fell below its recorded baseline"
+          description: "Computed from real ground truth labels only (see solarvision_ground_truth_samples)."
+  - name: solarvision-pipeline
+    rules:
+      - alert: SolarVisionCtPipelineFailure
+        expr: increase(solarvision_ct_events_total{status="failed", scope="real"}[1h]) > 0
+        for: 1m
+        labels: {severity: critical, scope: real}
+        annotations:
+          summary: "A real Continuous Training run failed"
+          description: "CT ledger: {{ $value | printf \"%.0f\" }} failed event(s) (trigger={{ $labels.trigger }}, outcome={{ $labels.outcome }}). Test-scope events never raise this alert."
+      - alert: SolarVisionExporterSourceDown
+        expr: solarvision_exporter_source_up == 0
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Pipeline source {{ $labels.source }} is unreadable"
+          description: "The exporter could not read this source; its dashboards show no data instead of estimates."

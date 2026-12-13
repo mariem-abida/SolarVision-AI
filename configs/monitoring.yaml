@@ -1,0 +1,25 @@
+# ML monitoring configuration (phase 9). Every threshold is configurable; the defaults are conservative so one image,
+# or one noisy window, can never raise a drift diagnosis.
+retention:
+  days: 90                  # predictions older than this are pruned (labelled rows follow the same age limit)
+  max_rows: 200000          # hard cap on the prediction log (oldest unlabelled rows are dropped first)
+evaluation:
+  interval_seconds: 60      # how often the in-API evaluator looks for a window to close
+  window_size: 200          # a window closes when this many NEW predictions are pending ...
+  window_minutes: 60        # ... or when >= min_samples are pending and the oldest is this old
+  min_samples: 100          # below this the state is insufficient_data (never a diagnosis)
+  max_age_hours: 168        # predictions older than this are ignored by drift windows
+  confirm_windows: 2        # consecutive drifted (disjoint) windows needed for drift_confirmed
+thresholds:
+  psi: 0.2                  # population stability index (0.1 moderate, 0.25 major by convention)
+  ks_pvalue: 0.01           # two-sample KS significance
+  ks_stat_min: 0.1          # effect-size guard: ignore statistically significant but negligible shifts
+  js_divergence: 0.1        # Jensen-Shannon (base 2, 0..1) for classes and the aggregated intensity histogram
+  feature_share: 0.3        # data drift when >= 30% of the monitored descriptors drift
+  output_share: 0.5         # prediction drift when >= 50% of the monitored outputs drift
+quality:
+  min_labeled: 30           # supervised metrics are shown only with at least this many real labels
+  degradation_drop: 0.05    # alert when the headline metric falls this far below the reference baseline
+reference:
+  max_images: 400           # images sampled per domain when building a reference
+  seed: 42
