@@ -5,3 +5,8 @@ torchvision==0.29.2+cpu
 # Prefect 3.8.8's embedded server (Body(min_items=...)) breaks with FastAPI 0.165.0 pinned by constraints-cpu.txt;
 # 0.143.0 is the version validated with Prefect 3.8.8 and the API test-suite on the project machine.
 fastapi==0.143.0
+# Ultralytics is pinned like constraints-cpu.txt: the monitoring tests compare our AP with ultralytics.utils.metrics.compute_ap,
+# whose definition changed upstream after 8.4.216 (unpinned CI resolved 8.4.236 and broke test_detection_map_matches_ultralytics_interpolation_and_known_cases).
+ultralytics==8.4.216
+ultralytics-platform==0.1.119
+ultralytics-thop==2.2.5
