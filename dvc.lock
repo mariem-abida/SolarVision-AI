@@ -15,8 +15,8 @@ stages:
       nfiles: 704
     - path: src/data/clean_yolo.py
       hash: md5
-      md5: d682b39b3901a91d47db1e0b52af498f
-      size: 5291
+      md5: 25a65c5fbb9f7922bd9830064616b970
+      size: 5072
     outs:
     - path: data/interim/defect_detection
       hash: md5
@@ -33,8 +33,8 @@ stages:
     deps:
     - path: configs/pvf10_classes.yaml
       hash: md5
-      md5: 54f34f94fff3a6cf9f5d4e32fa320e37
-      size: 275
+      md5: a2cb9c0a870a5e7ffdad0392d03aae9f
+      size: 261
     - path: configs/pvf10_exclusions.txt
       hash: md5
       md5: 3f8f42ba42f9e2757b58e2bd4ab0082d
@@ -46,8 +46,8 @@ stages:
       nfiles: 5578
     - path: src/data/prepare_pvf10.py
       hash: md5
-      md5: 7f25897e873358b9eeb421636ec99e31
-      size: 3925
+      md5: d90ed7e86f3ea17cba7011ffe475b9d5
+      size: 3784
     outs:
     - path: data/processed/pvf10
       hash: md5
@@ -69,12 +69,12 @@ stages:
       nfiles: 5577
     - path: src/common/params.py
       hash: md5
-      md5: 3fe9d09b6cc4adc6c87ae5cdb5e69ee3
-      size: 4484
+      md5: 31562aa075aaff6b5a49d46343334603
+      size: 4355
     - path: src/data/prepare_pvf10_grouped.py
       hash: md5
-      md5: ed9d63e4ea413f1e3e9dd8425f359cdc
-      size: 3493
+      md5: f6fb154d8e1ae7027dc8ca15777be9ba
+      size: 3344
     params:
       params.yaml:
         paths.pvf10_grouped: data/processed/pvf10_grouped
@@ -96,8 +96,8 @@ stages:
       nfiles: 5578
     - path: src/classification/train_resnet18.py
       hash: md5
-      md5: 508885dc16a65610f25b9b2c29108560
-      size: 9049
+      md5: 562e9a030e80a73cfc939315adc3e5d0
+      size: 8670
     - path: src/common/params.py
       hash: md5
       md5: 5ae7fc6e2f08f277d933219e46cfb563
@@ -129,8 +129,8 @@ stages:
       nfiles: 5578
     - path: src/classification/train_vit.py
       hash: md5
-      md5: f64d13ff5d4023650799e00f4d2ea2d5
-      size: 9414
+      md5: 4b50c585fb22895baa82f8c76e30bdb2
+      size: 9023
     - path: src/common/params.py
       hash: md5
       md5: 5ae7fc6e2f08f277d933219e46cfb563
@@ -166,8 +166,8 @@ stages:
       size: 44807819
     - path: src/classification/evaluate_resnet18.py
       hash: md5
-      md5: b729c48bc9d9546964c998c76310f677
-      size: 3906
+      md5: 486e8d7465315e063a09d1846b8ee25e
+      size: 3717
     outs:
     - path: reports/classification/resnet18/test_metrics.json
       hash: md5
@@ -187,8 +187,8 @@ stages:
       size: 22165315
     - path: src/classification/evaluate_vit.py
       hash: md5
-      md5: a8c2f66ef41632dfe3bbc72cfbc7398b
-      size: 3911
+      md5: 34172e9121f0d539956225b82ab72215
+      size: 3723
     outs:
     - path: reports/classification/vit_tiny/test_metrics.json
       hash: md5
@@ -199,8 +199,8 @@ stages:
     deps:
     - path: configs/yolo_panel.yaml
       hash: md5
-      md5: 65e88921306980bd72453c8fd478b3b1
-      size: 179
+      md5: c8ede8bb84f89550397fecc10a474d1d
+      size: 167
     - path: data/interim/panel_detection
       hash: md5
       md5: 4e65c7c42295942d3791d8d711458d07.dir
@@ -216,8 +216,8 @@ stages:
       size: 5459
     - path: src/detection/train_panel_full.py
       hash: md5
-      md5: 6df7e171479b58109332c05c63d087fb
-      size: 1812
+      md5: 5ebeffd3f2b67300adb2efe276d3b2b6
+      size: 1751
     params:
       params.yaml:
         detection.batch: 8
@@ -245,8 +245,8 @@ stages:
     deps:
     - path: configs/yolo_defect.yaml
       hash: md5
-      md5: 3e802f4d21ff2e8daa457bef1f80277c
-      size: 186
+      md5: 51fc39d5502de38b90794f79ba940930
+      size: 173
     - path: data/interim/defect_detection
       hash: md5
       md5: 21ade2fc40e03c417cec08f25dabc869.dir
@@ -266,8 +266,8 @@ stages:
       size: 5459
     - path: src/detection/train_defect_full.py
       hash: md5
-      md5: b5736af5dda7013718e2e23739f532c0
-      size: 1872
+      md5: 63575ccc4e78c45f96ceae5a6d2fc9e7
+      size: 1808
     params:
       params.yaml:
         detection.batch: 8
@@ -303,8 +303,8 @@ stages:
       size: 5461530
     - path: src/detection/evaluate_panel.py
       hash: md5
-      md5: 787bb68b5209bbaa78055041e99d10fa
-      size: 1416
+      md5: dd9dee3f168584c9473684d5734e6234
+      size: 1354
     outs:
     - path: reports/detection/panel/test_metrics.json
       hash: md5
@@ -324,8 +324,8 @@ stages:
       size: 5472218
     - path: src/detection/evaluate_defect.py
       hash: md5
-      md5: a5690a8c1fbfc3d6dc5e4e2b3cb59e36
-      size: 1334
+      md5: 78484a4718d185e86ca819d2a28ec600
+      size: 1276
     outs:
     - path: reports/detection/defect/test_metrics.json
       hash: md5
@@ -361,12 +361,12 @@ stages:
       size: 44807819
     - path: scripts/export_resnet18_onnx.py
       hash: md5
-      md5: d8cecfc9958a16ff3562a195b4e4969a
-      size: 1099
+      md5: 28b5fad9ffd2b7ce9c2e3180dbffeabf
+      size: 1050
     - path: src/common/params.py
       hash: md5
-      md5: 3fe9d09b6cc4adc6c87ae5cdb5e69ee3
-      size: 4484
+      md5: 31562aa075aaff6b5a49d46343334603
+      size: 4355
     params:
       params.yaml:
         paths.onnx_dir: models/onnx
@@ -384,8 +384,8 @@ stages:
       size: 5461530
     - path: src/detection/export_onnx.py
       hash: md5
-      md5: 1e3dfe8d6b9f3b0a68e6ba923d603141
-      size: 555
+      md5: 552258d9d84d50285d93400fdda54c43
+      size: 533
     params:
       params.yaml:
         detection.imgsz: 640
@@ -403,8 +403,8 @@ stages:
       size: 5472218
     - path: src/detection/export_onnx.py
       hash: md5
-      md5: 1e3dfe8d6b9f3b0a68e6ba923d603141
-      size: 555
+      md5: 552258d9d84d50285d93400fdda54c43
+      size: 533
     params:
       params.yaml:
         detection.imgsz: 640

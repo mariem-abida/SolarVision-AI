@@ -1,5 +1,7 @@
 # Deterministic source checkout on Windows and Linux.
 * text=auto eol=lf
+# dvc.lock records md5 of the dependency sources as checked out: keep them LF everywhere
+# (guarded by tests/test_dvc_lock_line_endings.py); a CRLF working copy makes `dvc status` report them modified.
 
 # The public snapshot records byte-level SHA256 for these source artifacts.
 # Preserve their actual bytes instead of changing CRLF/LF during Git staging
