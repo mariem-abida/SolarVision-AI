@@ -152,3 +152,25 @@ id_ed25519*
 .kube/
 .codex/
 .agents/
+
+# Smoke-test sandbox (scripts/pipeline_smoke.py)
+.smoke/
+
+# Prefect local server data (SQLite metadata, pids, locks)
+.prefect/
+# Candidate checkpoints stay local/DVC; their manifests are versioned
+candidates/*/*
+!candidates/*/manifest.json
+
+# Local CI/CD records (phase 8): ci-last.json, image manifests, deployment history, generated overlays
+.deploy/
+.monitoring/
+monitoring/alert_sink/data/
+
+# ============================================
+# Local-only artefacts (phase 10 audit): never published, never deleted
+# ============================================
+Ultralytics/
+deliverables/
+output/
+candidates/

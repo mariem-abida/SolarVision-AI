@@ -1,0 +1,201 @@
+# SolarVision AI pipeline.  Profiles: see params.yaml (full = historical scientific runs).
+# Training stages are `frozen` so `dvc repro` never retrains the validated checkpoints by accident:
+#   dvc unfreeze train_resnet18 && dvc repro train_resnet18      # deliberate full retraining
+# Pipeline wiring check without retraining:  python scripts/pipeline_smoke.py
+stages:
+  clean_yolo:
+    cmd: python -m src.data.clean_yolo
+    deps:
+      - src/data/clean_yolo.py
+      - data/raw/panel_detection
+      - data/raw/defect_detection
+    outs:
+      - data/interim/panel_detection:
+          cache: false
+      - data/interim/defect_detection:
+          cache: false
+
+  extract_pvf10:
+    cmd: python -m src.data.extract_pvf10
+    deps:
+      - src/data/extract_pvf10.py
+      - configs/pvf10_extraction_exclusions.txt
+      - data/raw/pvf10/PVF-10.zip
+    outs:
+      - data/interim/pvf10:
+          cache: false
+
+  prepare_pvf10:
+    cmd: python -m src.data.prepare_pvf10
+    deps:
+      - src/data/prepare_pvf10.py
+      - configs/pvf10_classes.yaml
+      - configs/pvf10_exclusions.txt
+      - data/interim/pvf10/PVF-10/PVF_10_Ori
+    outs:
+      - data/processed/pvf10:
+          cache: false
+      - data/processed/pvf10_excluded:
+          cache: false
+
+  prepare_pvf10_grouped:
+    cmd: python -m src.data.prepare_pvf10_grouped
+    deps:
+      - src/data/prepare_pvf10_grouped.py
+      - src/common/params.py
+      - data/processed/pvf10
+    params:
+      - seed
+      - paths.pvf10_source
+      - paths.pvf10_grouped
+    outs:
+      - data/processed/pvf10_grouped:
+          cache: false
+
+  train_resnet18:
+    cmd: python -m src.classification.train_resnet18
+    frozen: true
+    deps:
+      - src/classification/train_resnet18.py
+      - src/common/params.py
+      - src/common/tracking.py
+      - data/processed/pvf10_grouped
+    params:
+      - seed
+      - classification.epochs
+      - classification.batch_size
+      - classification.patience
+      - classification.resnet18
+    outs:
+      - models/classification/resnet18_best.pth
+
+  train_vit:
+    cmd: python -m src.classification.train_vit
+    frozen: true
+    deps:
+      - src/classification/train_vit.py
+      - src/common/params.py
+      - src/common/tracking.py
+      - data/processed/pvf10_grouped
+    params:
+      - seed
+      - classification.epochs
+      - classification.batch_size
+      - classification.patience
+      - classification.vit_tiny
+    outs:
+      - models/classification/vit_tiny_best.pth
+
+  evaluate_resnet18:
+    cmd: python -m src.classification.evaluate_resnet18
+    deps:
+      - src/classification/evaluate_resnet18.py
+      - models/classification/resnet18_best.pth
+      - data/processed/pvf10_grouped/test
+    metrics:
+      - reports/classification/resnet18/test_metrics.json:
+          cache: false
+
+  evaluate_vit:
+    cmd: python -m src.classification.evaluate_vit
+    deps:
+      - src/classification/evaluate_vit.py
+      - models/classification/vit_tiny_best.pth
+      - data/processed/pvf10_grouped/test
+    metrics:
+      - reports/classification/vit_tiny/test_metrics.json:
+          cache: false
+
+  train_panel:
+    cmd: python -m src.detection.train_panel_full
+    frozen: true
+    deps:
+      - src/detection/train_panel_full.py
+      - src/common/params.py
+      - src/common/tracking.py
+      - configs/yolo_panel.yaml
+      - data/interim/panel_detection
+    params:
+      - seed
+      - detection.epochs
+      - detection.imgsz
+      - detection.batch
+      - detection.patience
+      - detection.lr0
+      - detection.optimizer
+      - detection.panel
+    outs:
+      - runs/detect/runs/solarvision/panel_detection_full/weights/best.pt
+
+  train_defect:
+    cmd: python -m src.detection.train_defect_full
+    frozen: true
+    deps:
+      - src/detection/train_defect_full.py
+      - src/common/params.py
+      - src/common/tracking.py
+      - configs/yolo_defect.yaml
+      - data/interim/defect_detection
+      - runs/solarvision/defect_detection_pilot/weights/best.pt
+    params:
+      - seed
+      - detection.epochs
+      - detection.imgsz
+      - detection.batch
+      - detection.patience
+      - detection.lr0
+      - detection.optimizer
+      - detection.defect
+    outs:
+      - runs/solarvision/defect_detection_full-2/weights/best.pt
+
+  evaluate_panel:
+    cmd: python -m src.detection.evaluate_panel
+    deps:
+      - src/detection/evaluate_panel.py
+      - runs/detect/runs/solarvision/panel_detection_full/weights/best.pt
+      - data/interim/panel_detection
+    metrics:
+      - reports/detection/panel/test_metrics.json:
+          cache: false
+
+  evaluate_defect:
+    cmd: python -m src.detection.evaluate_defect
+    deps:
+      - src/detection/evaluate_defect.py
+      - runs/solarvision/defect_detection_full-2/weights/best.pt
+      - data/interim/defect_detection
+    metrics:
+      - reports/detection/defect/test_metrics.json:
+          cache: false
+
+  export_onnx_resnet18:
+    cmd: python -m scripts.export_resnet18_onnx
+    deps:
+      - scripts/export_resnet18_onnx.py
+      - src/common/params.py
+      - models/classification/resnet18_best.pth
+    params:
+      - paths.onnx_dir
+    outs:
+      - models/onnx/resnet18_pvf10.onnx
+
+  export_onnx_panel:
+    cmd: python -m src.detection.export_onnx panel
+    deps:
+      - src/detection/export_onnx.py
+      - runs/detect/runs/solarvision/panel_detection_full/weights/best.pt
+    params:
+      - detection.imgsz
+    outs:
+      - runs/detect/runs/solarvision/panel_detection_full/weights/best.onnx
+
+  export_onnx_defect:
+    cmd: python -m src.detection.export_onnx defect
+    deps:
+      - src/detection/export_onnx.py
+      - runs/solarvision/defect_detection_full-2/weights/best.pt
+    params:
+      - detection.imgsz
+    outs:
+      - runs/solarvision/defect_detection_full-2/weights/best.onnx

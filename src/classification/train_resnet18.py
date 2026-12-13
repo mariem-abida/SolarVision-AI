@@ -12,19 +12,25 @@ from torch.utils.data import DataLoader
 from torchvision import datasets, transforms
 from tqdm import tqdm
 
+from src.common import params as _params
+from src.common import tracking
+
+P = _params.load()
+PC = P["classification"]
+
 
 # ==========================================
 # CONFIGURATION
 # ==========================================
 
-SEED = 42
-DATA_DIR = Path("data/processed/pvf10_grouped")
-MODEL_DIR = Path("models/classification")
+SEED = P["seed"]
+DATA_DIR = Path(P["paths"]["pvf10_grouped"])
+MODEL_DIR = Path(P["paths"]["classification_models"])
 
-EPOCHS = 15
-BATCH_SIZE = 8
-LEARNING_RATE = 1e-4
-PATIENCE = 5
+EPOCHS = PC["epochs"]
+BATCH_SIZE = PC["batch_size"]
+LEARNING_RATE = PC["resnet18"]["learning_rate"]
+PATIENCE = PC["patience"]
 NUM_CLASSES = 10
 
 DEVICE = torch.device(
@@ -262,11 +268,7 @@ MODEL_DIR.mkdir(
     exist_ok=True
 )
 
-mlflow.set_tracking_uri("sqlite:///mlflow.db")
-
-mlflow.set_experiment(
-    "SolarVision-PVF10-Classification"
-)
+tracking.setup("SolarVision-PVF10-Classification")
 
 # ==========================================
 # MAIN TRAINING
@@ -284,11 +286,13 @@ def main():
     best_f1 = -1.0
     patience_counter = 0
 
+    tracking.guard_output(MODEL_DIR / "resnet18_best.pth")
     checkpoint_path = MODEL_DIR / "resnet18_best.pth"
 
     with mlflow.start_run(
-        run_name="ResNet18-PVF10-Grouped"
+        run_name=tracking.run_name("ResNet18-PVF10-Grouped")
     ):
+        mlflow.set_tags(tracking.provenance_tags("data/processed/pvf10_grouped"))
         mlflow.log_params({
             "model": "resnet18",
             "pretrained": True,
@@ -363,6 +367,7 @@ def main():
             str(checkpoint_path),
             artifact_path="checkpoints"
         )
+        tracking.log_checkpoint_provenance(checkpoint_path)
 
     print("\n" + "=" * 60)
     print("TRAINING COMPLETED")

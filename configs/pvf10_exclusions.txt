@@ -1,0 +1,3 @@
+# Images removed from data/processed/pvf10 after the split (kept in data/processed/pvf10_excluded).
+# One file name per line. Reproduces the exclusion that was previously done by hand.
+DJI_20230228123317_0638_T_000005.tif

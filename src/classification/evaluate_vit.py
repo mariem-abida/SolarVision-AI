@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt
 from torchvision import datasets, transforms
 from torch.utils.data import DataLoader
 
+
 from sklearn.metrics import (
     accuracy_score,
     precision_score,
@@ -19,9 +20,13 @@ from sklearn.metrics import (
     confusion_matrix,
 )
 
-DATA_DIR = Path("data/processed/pvf10_grouped/test")
-MODEL_PATH = Path("models/classification/vit_tiny_best.pth")
-REPORT_DIR = Path("reports/classification/vit_tiny")
+from src.common import params as _params
+
+P = _params.load()
+
+DATA_DIR = Path(P["paths"]["pvf10_grouped"]) / "test"
+MODEL_PATH = Path(P["paths"]["classification_models"]) / "vit_tiny_best.pth"
+REPORT_DIR = Path(P["paths"]["classification_reports"]) / "vit_tiny"
 REPORT_DIR.mkdir(parents=True, exist_ok=True)
 
 DEVICE = torch.device(

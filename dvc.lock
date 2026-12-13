@@ -1,0 +1,415 @@
+schema: '2.0'
+stages:
+  clean_yolo:
+    cmd: python -m src.data.clean_yolo
+    deps:
+    - path: data/raw/defect_detection
+      hash: md5
+      md5: 44b5d733bfda5f8ca78d212dabacbd14.dir
+      size: 1430688115
+      nfiles: 45688
+    - path: data/raw/panel_detection
+      hash: md5
+      md5: 012e268f0e04807d9d4db7e684491046.dir
+      size: 16262925
+      nfiles: 704
+    - path: src/data/clean_yolo.py
+      hash: md5
+      md5: d682b39b3901a91d47db1e0b52af498f
+      size: 5291
+    outs:
+    - path: data/interim/defect_detection
+      hash: md5
+      md5: 21ade2fc40e03c417cec08f25dabc869.dir
+      size: 1429136168
+      nfiles: 45688
+    - path: data/interim/panel_detection
+      hash: md5
+      md5: 4e65c7c42295942d3791d8d711458d07.dir
+      size: 16792819
+      nfiles: 705
+  prepare_pvf10:
+    cmd: python -m src.data.prepare_pvf10
+    deps:
+    - path: configs/pvf10_classes.yaml
+      hash: md5
+      md5: 54f34f94fff3a6cf9f5d4e32fa320e37
+      size: 275
+    - path: configs/pvf10_exclusions.txt
+      hash: md5
+      md5: 3f8f42ba42f9e2757b58e2bd4ab0082d
+      size: 222
+    - path: data/interim/pvf10/PVF-10/PVF_10_Ori
+      hash: md5
+      md5: 2371700cb3b0f32f1301b1ad0ae77462.dir
+      size: 59732496
+      nfiles: 5578
+    - path: src/data/prepare_pvf10.py
+      hash: md5
+      md5: 7f25897e873358b9eeb421636ec99e31
+      size: 3925
+    outs:
+    - path: data/processed/pvf10
+      hash: md5
+      md5: d97d5e8286b153d5eed5ddf3e39c9d21.dir
+      size: 59717462
+      nfiles: 5577
+    - path: data/processed/pvf10_excluded
+      hash: md5
+      md5: a6704007ba11abd24ced1c8126bf4ebf.dir
+      size: 15034
+      nfiles: 1
+  prepare_pvf10_grouped:
+    cmd: python -m src.data.prepare_pvf10_grouped
+    deps:
+    - path: data/processed/pvf10
+      hash: md5
+      md5: d97d5e8286b153d5eed5ddf3e39c9d21.dir
+      size: 59717462
+      nfiles: 5577
+    - path: src/common/params.py
+      hash: md5
+      md5: 3fe9d09b6cc4adc6c87ae5cdb5e69ee3
+      size: 4484
+    - path: src/data/prepare_pvf10_grouped.py
+      hash: md5
+      md5: ed9d63e4ea413f1e3e9dd8425f359cdc
+      size: 3493
+    params:
+      params.yaml:
+        paths.pvf10_grouped: data/processed/pvf10_grouped
+        paths.pvf10_source: data/processed/pvf10
+        seed: 42
+    outs:
+    - path: data/processed/pvf10_grouped
+      hash: md5
+      md5: cbe123f020c23bced0406fb8e3d0f9bd.dir
+      size: 59718206
+      nfiles: 5578
+  train_resnet18:
+    cmd: python -m src.classification.train_resnet18
+    deps:
+    - path: data/processed/pvf10_grouped
+      hash: md5
+      md5: cbe123f020c23bced0406fb8e3d0f9bd.dir
+      size: 59718206
+      nfiles: 5578
+    - path: src/classification/train_resnet18.py
+      hash: md5
+      md5: 508885dc16a65610f25b9b2c29108560
+      size: 9049
+    - path: src/common/params.py
+      hash: md5
+      md5: 5ae7fc6e2f08f277d933219e46cfb563
+      size: 4271
+    - path: src/common/tracking.py
+      hash: md5
+      md5: 81931377841b089292022eb6292a7f50
+      size: 5459
+    params:
+      params.yaml:
+        classification.batch_size: 8
+        classification.epochs: 15
+        classification.patience: 5
+        classification.resnet18:
+          learning_rate: 0.0001
+        seed: 42
+    outs:
+    - path: models/classification/resnet18_best.pth
+      hash: md5
+      md5: a1ee681dc6a56812052991055b5dfa4c
+      size: 44807819
+  train_vit:
+    cmd: python -m src.classification.train_vit
+    deps:
+    - path: data/processed/pvf10_grouped
+      hash: md5
+      md5: cbe123f020c23bced0406fb8e3d0f9bd.dir
+      size: 59718206
+      nfiles: 5578
+    - path: src/classification/train_vit.py
+      hash: md5
+      md5: f64d13ff5d4023650799e00f4d2ea2d5
+      size: 9414
+    - path: src/common/params.py
+      hash: md5
+      md5: 5ae7fc6e2f08f277d933219e46cfb563
+      size: 4271
+    - path: src/common/tracking.py
+      hash: md5
+      md5: 81931377841b089292022eb6292a7f50
+      size: 5459
+    params:
+      params.yaml:
+        classification.batch_size: 8
+        classification.epochs: 15
+        classification.patience: 5
+        classification.vit_tiny:
+          learning_rate: 3e-05
+        seed: 42
+    outs:
+    - path: models/classification/vit_tiny_best.pth
+      hash: md5
+      md5: c547ed38816dc2c457a896637f4d18c5
+      size: 22165315
+  evaluate_resnet18:
+    cmd: python -m src.classification.evaluate_resnet18
+    deps:
+    - path: data/processed/pvf10_grouped/test
+      hash: md5
+      md5: 9422e98cc08dfd95eb2a099197d85334.dir
+      size: 6190644
+      nfiles: 559
+    - path: models/classification/resnet18_best.pth
+      hash: md5
+      md5: a1ee681dc6a56812052991055b5dfa4c
+      size: 44807819
+    - path: src/classification/evaluate_resnet18.py
+      hash: md5
+      md5: b729c48bc9d9546964c998c76310f677
+      size: 3906
+    outs:
+    - path: reports/classification/resnet18/test_metrics.json
+      hash: md5
+      md5: c8a4249c2ed37db298d152b27d66e9e3
+      size: 204
+  evaluate_vit:
+    cmd: python -m src.classification.evaluate_vit
+    deps:
+    - path: data/processed/pvf10_grouped/test
+      hash: md5
+      md5: 9422e98cc08dfd95eb2a099197d85334.dir
+      size: 6190644
+      nfiles: 559
+    - path: models/classification/vit_tiny_best.pth
+      hash: md5
+      md5: c547ed38816dc2c457a896637f4d18c5
+      size: 22165315
+    - path: src/classification/evaluate_vit.py
+      hash: md5
+      md5: a8c2f66ef41632dfe3bbc72cfbc7398b
+      size: 3911
+    outs:
+    - path: reports/classification/vit_tiny/test_metrics.json
+      hash: md5
+      md5: 2636f12a9219dfbe5c31a7362086188e
+      size: 203
+  train_panel:
+    cmd: python -m src.detection.train_panel_full
+    deps:
+    - path: configs/yolo_panel.yaml
+      hash: md5
+      md5: 65e88921306980bd72453c8fd478b3b1
+      size: 179
+    - path: data/interim/panel_detection
+      hash: md5
+      md5: 4e65c7c42295942d3791d8d711458d07.dir
+      size: 16792819
+      nfiles: 705
+    - path: src/common/params.py
+      hash: md5
+      md5: 5ae7fc6e2f08f277d933219e46cfb563
+      size: 4271
+    - path: src/common/tracking.py
+      hash: md5
+      md5: 81931377841b089292022eb6292a7f50
+      size: 5459
+    - path: src/detection/train_panel_full.py
+      hash: md5
+      md5: 6df7e171479b58109332c05c63d087fb
+      size: 1812
+    params:
+      params.yaml:
+        detection.batch: 8
+        detection.epochs: 50
+        detection.imgsz: 640
+        detection.lr0: 0.001
+        detection.optimizer: AdamW
+        detection.panel:
+          data: configs/yolo_panel.yaml
+          init_weights: yolo11n.pt
+          project: runs/solarvision
+          name: panel_detection_full
+          exist_ok: false
+          best: 
+            runs/detect/runs/solarvision/panel_detection_full/weights/best.pt
+        detection.patience: 12
+        seed: 42
+    outs:
+    - path: runs/detect/runs/solarvision/panel_detection_full/weights/best.pt
+      hash: md5
+      md5: f5761c268d07611d9dc9cd71b0c2ad42
+      size: 5461530
+  train_defect:
+    cmd: python -m src.detection.train_defect_full
+    deps:
+    - path: configs/yolo_defect.yaml
+      hash: md5
+      md5: 3e802f4d21ff2e8daa457bef1f80277c
+      size: 186
+    - path: data/interim/defect_detection
+      hash: md5
+      md5: 21ade2fc40e03c417cec08f25dabc869.dir
+      size: 1429136168
+      nfiles: 45688
+    - path: runs/solarvision/defect_detection_pilot/weights/best.pt
+      hash: md5
+      md5: 84d0af629aa8319560368f1e74df7414
+      size: 5466074
+    - path: src/common/params.py
+      hash: md5
+      md5: 5ae7fc6e2f08f277d933219e46cfb563
+      size: 4271
+    - path: src/common/tracking.py
+      hash: md5
+      md5: 81931377841b089292022eb6292a7f50
+      size: 5459
+    - path: src/detection/train_defect_full.py
+      hash: md5
+      md5: b5736af5dda7013718e2e23739f532c0
+      size: 1872
+    params:
+      params.yaml:
+        detection.batch: 8
+        detection.defect:
+          data: configs/yolo_defect.yaml
+          init_weights: runs/solarvision/defect_detection_pilot/weights/best.pt
+          project: runs/solarvision
+          name: defect_detection_full-2
+          exist_ok: true
+          best: runs/solarvision/defect_detection_full-2/weights/best.pt
+        detection.epochs: 50
+        detection.imgsz: 640
+        detection.lr0: 0.001
+        detection.optimizer: AdamW
+        detection.patience: 12
+        seed: 42
+    outs:
+    - path: runs/solarvision/defect_detection_full-2/weights/best.pt
+      hash: md5
+      md5: 4d815a40465075feef89c34c2da80b77
+      size: 5472218
+  evaluate_panel:
+    cmd: python -m src.detection.evaluate_panel
+    deps:
+    - path: data/interim/panel_detection
+      hash: md5
+      md5: 4e65c7c42295942d3791d8d711458d07.dir
+      size: 16792819
+      nfiles: 705
+    - path: runs/detect/runs/solarvision/panel_detection_full/weights/best.pt
+      hash: md5
+      md5: f5761c268d07611d9dc9cd71b0c2ad42
+      size: 5461530
+    - path: src/detection/evaluate_panel.py
+      hash: md5
+      md5: 787bb68b5209bbaa78055041e99d10fa
+      size: 1416
+    outs:
+    - path: reports/detection/panel/test_metrics.json
+      hash: md5
+      md5: caef70633137c629b45d2a4da31e9977
+      size: 139
+  evaluate_defect:
+    cmd: python -m src.detection.evaluate_defect
+    deps:
+    - path: data/interim/defect_detection
+      hash: md5
+      md5: 21ade2fc40e03c417cec08f25dabc869.dir
+      size: 1429136168
+      nfiles: 45688
+    - path: runs/solarvision/defect_detection_full-2/weights/best.pt
+      hash: md5
+      md5: 4d815a40465075feef89c34c2da80b77
+      size: 5472218
+    - path: src/detection/evaluate_defect.py
+      hash: md5
+      md5: a5690a8c1fbfc3d6dc5e4e2b3cb59e36
+      size: 1334
+    outs:
+    - path: reports/detection/defect/test_metrics.json
+      hash: md5
+      md5: 8b152ffb618d82bd425945cd28da40e7
+      size: 138
+  extract_pvf10:
+    cmd: python -m src.data.extract_pvf10
+    deps:
+    - path: configs/pvf10_extraction_exclusions.txt
+      hash: md5
+      md5: a248ad38fb7347426a23f1de0f897d0b
+      size: 264
+    - path: data/raw/pvf10/PVF-10.zip
+      hash: md5
+      md5: 51d1b96069ba4077f6ac4fa2d49d1f04
+      size: 165094105
+    - path: src/data/extract_pvf10.py
+      hash: md5
+      md5: ee4650b13b0773202216257e09df0bd9
+      size: 1520
+    outs:
+    - path: data/interim/pvf10
+      hash: md5
+      md5: e4b11bbf4cc5b1eaff483cd512151ebb.dir
+      size: 164069239
+      nfiles: 16736
+  export_onnx_resnet18:
+    cmd: python -m scripts.export_resnet18_onnx
+    deps:
+    - path: models/classification/resnet18_best.pth
+      hash: md5
+      md5: a1ee681dc6a56812052991055b5dfa4c
+      size: 44807819
+    - path: scripts/export_resnet18_onnx.py
+      hash: md5
+      md5: d8cecfc9958a16ff3562a195b4e4969a
+      size: 1099
+    - path: src/common/params.py
+      hash: md5
+      md5: 3fe9d09b6cc4adc6c87ae5cdb5e69ee3
+      size: 4484
+    params:
+      params.yaml:
+        paths.onnx_dir: models/onnx
+    outs:
+    - path: models/onnx/resnet18_pvf10.onnx
+      hash: md5
+      md5: 8634c3791e2bd60f81bfba70369ef449
+      size: 44717106
+  export_onnx_panel:
+    cmd: python -m src.detection.export_onnx panel
+    deps:
+    - path: runs/detect/runs/solarvision/panel_detection_full/weights/best.pt
+      hash: md5
+      md5: f5761c268d07611d9dc9cd71b0c2ad42
+      size: 5461530
+    - path: src/detection/export_onnx.py
+      hash: md5
+      md5: 1e3dfe8d6b9f3b0a68e6ba923d603141
+      size: 555
+    params:
+      params.yaml:
+        detection.imgsz: 640
+    outs:
+    - path: runs/detect/runs/solarvision/panel_detection_full/weights/best.onnx
+      hash: md5
+      md5: 811a2ce99af46e2f233ac60c729861f9
+      size: 10604604
+  export_onnx_defect:
+    cmd: python -m src.detection.export_onnx defect
+    deps:
+    - path: runs/solarvision/defect_detection_full-2/weights/best.pt
+      hash: md5
+      md5: 4d815a40465075feef89c34c2da80b77
+      size: 5472218
+    - path: src/detection/export_onnx.py
+      hash: md5
+      md5: 1e3dfe8d6b9f3b0a68e6ba923d603141
+      size: 555
+    params:
+      params.yaml:
+        detection.imgsz: 640
+    outs:
+    - path: runs/solarvision/defect_detection_full-2/weights/best.onnx
+      hash: md5
+      md5: b3f2e56162a3bc049c5cfaa710bd0e17
+      size: 10604606

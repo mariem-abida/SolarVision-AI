@@ -3,12 +3,17 @@ from pathlib import Path
 import torch
 from ultralytics import YOLO
 
-DATA_YAML = Path("configs/yolo_defect.yaml").resolve()
+from src.common import params as _params
+from src.common import tracking
 
-PILOT_MODEL = Path(
-    "runs/solarvision/"
-    "defect_detection_pilot/weights/best.pt"
-).resolve()
+P = _params.load()
+PD = P["detection"]
+# Absolute project avoids Ultralytics prefixing relative projects with runs/detect/.
+PROJECT = str(Path(PD["defect"]["project"]).resolve())
+
+DATA_YAML = Path(PD["defect"]["data"]).resolve()
+
+PILOT_MODEL = Path(PD["defect"]["init_weights"]).resolve()
 
 assert DATA_YAML.exists(), "Dataset YAML introuvable"
 assert PILOT_MODEL.exists(), "Checkpoint pilote introuvable"
@@ -21,20 +26,23 @@ print("Initial checkpoint:", PILOT_MODEL)
 
 model = YOLO(str(PILOT_MODEL))
 
+tracking.guard_output(PD["defect"]["best"])
+tracking.configure_yolo_logging(PD["defect"]["name"])
+
 results = model.train(
     data=str(DATA_YAML),
-    epochs=50,
-    imgsz=640,
-    batch=8,
-    device=0,
+    epochs=PD["epochs"],
+    imgsz=PD["imgsz"],
+    batch=PD["batch"],
+    device=int(PD["device"]),
     workers=0,
-    optimizer="AdamW",
-    lr0=0.001,
-    patience=12,
-    project=str(Path("runs/solarvision").resolve()),
-    name="defect_detection_full",
-    exist_ok=False,
-    seed=42,
+    optimizer=PD["optimizer"],
+    lr0=PD["lr0"],
+    patience=PD["patience"],
+    project=PROJECT,
+    name=PD["defect"]["name"],
+    exist_ok=PD["defect"]["exist_ok"],
+    seed=P["seed"],
     plots=True,
     amp=True,
 )
@@ -47,3 +55,10 @@ print(
     Path(results.save_dir) / "weights" / "best.pt"
 )
 print("=" * 60)
+
+# Provenance tags + checkpoint md5 on the run created by Ultralytics' MLflow callback.
+RUN_ID = tracking.finalize_yolo_run(
+    PD["defect"]["name"], Path(results.save_dir) / "weights" / "best.pt", "data/interim/defect_detection",
+    extra={"model": "yolo11n", "task": "defect_detection"},
+)
+print("MLflow run:", RUN_ID)

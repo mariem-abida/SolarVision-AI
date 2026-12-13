@@ -1,16 +1,19 @@
 
 from pathlib import Path
 from ultralytics import YOLO
+
 import json
 
-MODEL_PATH = Path(
-    "runs/solarvision/defect_detection_full-2/"
-    "weights/best.pt"
-).resolve()
+from src.common import params as _params
 
-DATA_YAML = Path("configs/yolo_defect.yaml").resolve()
+P = _params.load()
+PD = P["detection"]
 
-REPORT_DIR = Path("reports/detection/defect")
+MODEL_PATH = Path(PD["defect"]["best"]).resolve()
+
+DATA_YAML = Path(PD["defect"]["data"]).resolve()
+
+REPORT_DIR = Path(P["paths"]["detection_reports"]) / "defect"
 REPORT_DIR.mkdir(parents=True, exist_ok=True)
 
 assert MODEL_PATH.exists(), f"Modèle introuvable : {MODEL_PATH}"
@@ -21,9 +24,9 @@ model = YOLO(str(MODEL_PATH))
 metrics = model.val(
     data=str(DATA_YAML),
     split="test",
-    imgsz=640,
-    batch=8,
-    device=0,
+    imgsz=PD["imgsz"],
+    batch=PD["batch"],
+    device=int(PD["device"]),
     workers=0,
     plots=True,
     project=str(REPORT_DIR.resolve()),

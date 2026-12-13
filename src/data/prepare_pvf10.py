@@ -12,6 +12,8 @@ SOURCE = Path("data/interim/pvf10/PVF-10/PVF_10_Ori")
 DEST = Path("data/processed/pvf10")
 
 CONFIG = Path("configs/pvf10_classes.yaml")
+EXCLUSIONS = Path("configs/pvf10_exclusions.txt")
+EXCLUDED_DIR = Path("data/processed/pvf10_excluded")
 EXTENSIONS = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp"}
 
 random.seed(SEED)
@@ -65,6 +67,21 @@ def copy_images(images, split, class_id):
         shutil.copy2(image, target / image.name)
 
 
+def apply_exclusions():
+    """Move listed files out of the split (after splitting, so the seeded shuffle is unchanged)."""
+    if not EXCLUSIONS.is_file():
+        return
+    names = {
+        line.strip() for line in EXCLUSIONS.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.startswith("#")
+    }
+    for image in sorted(DEST.rglob("*")):
+        if image.is_file() and image.name in names:
+            EXCLUDED_DIR.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(image), EXCLUDED_DIR / image.name)
+            print(f"Excluded: {image.name}")
+
+
 def main():
     if DEST.exists():
         raise FileExistsError(
@@ -108,6 +125,8 @@ def main():
             f"val={len(val_images)} "
             f"test={len(test_images)}"
         )
+
+    apply_exclusions()
 
     print("=" * 65)
     print(f"TRAIN : {totals['train']}")
