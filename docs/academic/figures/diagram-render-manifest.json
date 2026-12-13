@@ -1,0 +1,107 @@
+{
+  "source": "diagrams/diagram-specifications.json",
+  "source_sha256": "3ee72e08fbbe63ddf7241f8b40d8a3ad03b9dd4ee2c3c4d0ee6081bb49c5c548",
+  "graphviz_version": "14.1.3",
+  "renderer": "@viz-js/viz",
+  "figures": [
+    {
+      "id": "01-data-pipeline",
+      "title": "Pipeline de données et preuves expérimentales",
+      "caption": "Les sept corpus décrits ne sont pas tous utilisés par les quatre expériences. Le regroupement PVF-10 est un protocole local distinct du split publié. Le flux est historique, sans entraînement exécuté en phase 5.",
+      "sources": [
+        "src/data/prepare_pvf10_grouped.py",
+        "src/detection/train_panel_full.py",
+        "src/detection/train_defect_full.py",
+        "src/classification/train_resnet18.py",
+        "src/classification/train_vit.py"
+      ],
+      "svg_sha256": "c4446d48f719d67c86919c3fa054d4e48e38ea95739d504a1175b41bbb9339c3",
+      "png_sha256": "4ffcb060971ef016eb9b5c57f3bddd62de2a671330908317f0908c2abf539fb5",
+      "png_dimensions": {
+        "width": 1800,
+        "height": 2571
+      }
+    },
+    {
+      "id": "02-deep-learning-models",
+      "title": "Modèles indépendants et domaines d'entrée",
+      "caption": "Le logiciel ne chaîne pas automatiquement les boîtes YOLO vers ResNet18. Le crop thermique est fourni par l'utilisateur. ViT-Tiny est un comparateur hors endpoint ; le dessin ne prétend pas reproduire toutes les couches internes.",
+      "sources": [
+        "src/inference/pipeline.py",
+        "src/classification/train_resnet18.py",
+        "src/classification/train_vit.py"
+      ],
+      "svg_sha256": "d2145416133f7d6e844340a179c2583f7106a777d224c204d4612ec1abce2674",
+      "png_sha256": "2c377840759c2a47ddd3e1c5d6a32d61685553cfd8b22e7aacae5a8badfe5d2b",
+      "png_dimensions": {
+        "width": 1800,
+        "height": 1048
+      }
+    },
+    {
+      "id": "03-fastapi-frontend",
+      "title": "Frontend, FastAPI, modèles et historique",
+      "caption": "Le navigateur appelle une URL accessible depuis l'hôte, pas le DNS privé du cluster. Le cache est partitionné par URL API ; l'import legacy exige une action explicite. Les exports utilisent les résultats réels et ne réécrivent pas les anciennes inspections.",
+      "sources": [
+        "src/api/main.py",
+        "src/api/history.py",
+        "src/api/contracts.py",
+        "frontend/src/components/solar/workspace.tsx"
+      ],
+      "svg_sha256": "935d95f98849d0b5cc9754bd06aae407bb2abc6041a1908e9d10ecd88437b78d",
+      "png_sha256": "d254ded05abe070e9d2dbd81814b478ee69d2ec45a6d75f755036e1208cd30cc",
+      "png_dimensions": {
+        "width": 1800,
+        "height": 765
+      }
+    },
+    {
+      "id": "04-dvc-mlflow",
+      "title": "Traçabilité DVC, MLflow et snapshot public",
+      "caption": "Les checkpoints sont chargés depuis le système de fichiers, pas automatiquement depuis le registre MLflow. Les remotes configurés ne prouvent ni accès distant ni synchronisation. Le snapshot est une capture datée, pas une liaison active aux services.",
+      "sources": [
+        "src/api/dashboard.py",
+        "src/api/dashboard_snapshot.py",
+        "configs/dashboard-snapshot.json",
+        "src/inference/pipeline.py"
+      ],
+      "svg_sha256": "c81200443b1781a1d4207266fd3d97c3fe0e8c83038fcc2d57622a92dbe34c76",
+      "png_sha256": "1b34787834fddbcddadda6660305a5c18b7792003d3422ed5231e9cc70382d73",
+      "png_dimensions": {
+        "width": 1800,
+        "height": 949
+      }
+    },
+    {
+      "id": "05-ci-delivery",
+      "title": "CI validée et livraison sous contrôle explicite",
+      "caption": "Run 45162795286, tentative 1, commit ae52ff9 : quatre jobs SUCCESS. Les images du runner sont éphémères, sans poids. Aucun registre d'images n'est alimenté et aucun déploiement n'est déclenché par ce workflow.",
+      "sources": [
+        ".github/workflows/ci.yml",
+        "scripts/ci_smoke_images.py"
+      ],
+      "svg_sha256": "bd61a54e45c459137bef149fe66958a1fa0f873788451c4d58925c714168c68c",
+      "png_sha256": "f2cb9121baf0b57cd1f4d9e6001ca5cd37bdbc4fc66d7f8f3feb94eb01e50c18",
+      "png_dimensions": {
+        "width": 1800,
+        "height": 1981
+      }
+    },
+    {
+      "id": "06-kubernetes-deployed",
+      "title": "Déploiement local actuellement documenté",
+      "caption": "Topologie issue des manifestes et des preuves de phase 3, relue sans commande Kubernetes en phase 5. Les images postfix-20261121 sont distinctes du code publié ae52ff9. Les accès port-forward sont une procédure documentée, pas une opération lancée pour créer cette figure.",
+      "sources": [
+        "kubernetes/solarvision-api.yaml",
+        "kubernetes/solarvision-frontend.yaml"
+      ],
+      "svg_sha256": "ad993cedb681202d3ede76aabbf6de5ac7f3f5204c38e3fe2b850393f66cd0a0",
+      "png_sha256": "0d803223555e573cccb6758e3e19fa659dffc9f684c295acc465c9ae096ffe45",
+      "png_dimensions": {
+        "width": 1800,
+        "height": 1739
+      }
+    }
+  ],
+  "no_network_or_repository_runtime_operations": true
+}

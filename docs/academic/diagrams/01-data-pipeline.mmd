@@ -1,0 +1,21 @@
+flowchart TB
+  raw["Corpus privés existants<br/>7 descripteurs DVC"]
+  det["Préparation YOLO<br/>images + annotations bbox"]
+  pvf["PVF-10 local : 5 577 images<br/>regroupement par source"]
+  dsplit["Splits détection<br/>protocoles Panel / Defect"]
+  csplit["Split groupé classification<br/>4 485 / 533 / 559"]
+  dtrain["Apprentissages historiques<br/>2 YOLO11n indépendants"]
+  ctrain["Apprentissages historiques<br/>ResNet18 / ViT-Tiny"]
+  weights["4 checkpoints privés<br/>identifiés par empreinte"]
+  eval["4 évaluations enregistrées<br/>JSON, rapports et courbes"]
+  meta["Provenance et synthèses<br/>DVC / MLflow / CSV"]
+  raw --> det
+  raw --> pvf
+  det --> dsplit
+  pvf --> csplit
+  dsplit --> dtrain
+  csplit --> ctrain
+  dtrain --> weights
+  ctrain --> weights
+  weights --> eval
+  eval --> meta

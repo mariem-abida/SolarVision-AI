@@ -1,0 +1,20 @@
+flowchart TB
+  ui["Navigateur<br/>8 pages / paramètres / exports"]
+  cache["Cache local par URL API<br/>legacy conservé séparément"]
+  api["FastAPI<br/>upload, CORS, contrats<br/>health / ready"]
+  pipeline["Pipeline d'inférence<br/>threadpool + verrou partagé"]
+  weights["3 modèles opérationnels<br/>checkpoints locaux en lecture"]
+  db["SQLite persistante<br/>inspections + aperçu PNG"]
+  response["Résultat validé + identité<br/>dimensions + durées définies"]
+  export["Canvas annoté / original<br/>export JSON et PNG"]
+  monitor["Monitoring / dashboard<br/>télémétrie et provenance"]
+  ui -->|"multipart / GET"| api
+  ui --> cache
+  api --> pipeline
+  weights --> pipeline
+  pipeline -->|"sauvegarde ciblée"| db
+  pipeline --> response
+  response --> ui
+  db -->|"historique / aperçu"| api
+  ui --> export
+  api --> monitor

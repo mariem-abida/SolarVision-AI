@@ -1,0 +1,17 @@
+flowchart TB
+  browser["Navigateur hôte<br/>accès documenté 8082 / 18000"]
+  frontendservice["Service frontend ClusterIP<br/>8081 → 8081"]
+  apiservice["Service API ClusterIP<br/>8000 → 8000"]
+  frontend["Frontend : 1 réplica<br/>postfix-20261121<br/>readiness/liveness sur /"]
+  api["FastAPI : 1 réplica, Recreate<br/>postfix-20261121<br/>/health + /ready"]
+  weights["hostPath models / runs<br/>montages en lecture seule"]
+  pvc["PVC solarvision-history-pvc<br/>1 Gi / ReadWriteOnce<br/>SQLite dans /app/storage"]
+  scope["Kind local : kind-solarvision<br/>namespace solarvision<br/>21 inspections à la fin de phase 3"]
+  browser -->|"port-forward 8082"| frontendservice
+  browser -->|"port-forward 18000"| apiservice
+  frontendservice --> frontend
+  apiservice --> api
+  weights --> api
+  api --> pvc
+  pvc --> scope
+  frontend --> scope

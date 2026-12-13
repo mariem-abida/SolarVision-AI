@@ -1,0 +1,21 @@
+flowchart TB
+  upload["Image choisie par l'utilisateur<br/>validation JPEG / PNG / TIFF"]
+  task["Sélection explicite<br/>de la tâche"]
+  panel["YOLO11n Panel<br/>imgsz 640 / classe panel<br/>backbone, fusion, tête bbox"]
+  defect["YOLO11n Defect<br/>imgsz 640 / classe defect<br/>backbone, fusion, tête bbox"]
+  thermal["Crop thermique compatible<br/>RGB, 224 × 224<br/>normalisation ImageNet"]
+  resnet["ResNet18 + tête 10 classes<br/>checkpoint local / softmax"]
+  boxes["Boîtes + classes<br/>+ confiances"]
+  classes["Classe et probabilités<br/>10 catégories PVF-10"]
+  test["Même test groupé<br/>559 images"]
+  vit["ViT-Tiny patch16 224<br/>comparaison scientifique<br/>pas d'endpoint de service"]
+  upload --> task
+  task --> panel
+  task --> defect
+  task --> thermal
+  thermal --> resnet
+  panel --> boxes
+  defect --> boxes
+  resnet --> classes
+  test -.->|"évaluation historique"| vit
+  test -.->|"évaluation historique"| resnet

@@ -1,0 +1,113 @@
+{
+  "scope": "Schematic repository-derived diagrams; historical training only; no operation is triggered by rendering.",
+  "diagrams": [
+    {
+      "id": "01-data-pipeline",
+      "title": "Pipeline de données et preuves expérimentales",
+      "caption": "Les sept corpus décrits ne sont pas tous utilisés par les quatre expériences. Le regroupement PVF-10 est un protocole local distinct du split publié. Le flux est historique, sans entraînement exécuté en phase 5.",
+      "sources": ["src/data/prepare_pvf10_grouped.py", "src/detection/train_panel_full.py", "src/detection/train_defect_full.py", "src/classification/train_resnet18.py", "src/classification/train_vit.py"],
+      "nodes": [
+        {"id": "raw", "label": "Corpus privés existants\n7 descripteurs DVC", "kind": "data"},
+        {"id": "det", "label": "Préparation YOLO\nimages + annotations bbox", "kind": "process"},
+        {"id": "pvf", "label": "PVF-10 local : 5 577 images\nregroupement par source", "kind": "process"},
+        {"id": "dsplit", "label": "Splits détection\nprotocoles Panel / Defect", "kind": "data"},
+        {"id": "csplit", "label": "Split groupé classification\n4 485 / 533 / 559", "kind": "data"},
+        {"id": "dtrain", "label": "Apprentissages historiques\n2 YOLO11n indépendants", "kind": "model"},
+        {"id": "ctrain", "label": "Apprentissages historiques\nResNet18 / ViT-Tiny", "kind": "model"},
+        {"id": "weights", "label": "4 checkpoints privés\nidentifiés par empreinte", "kind": "data"},
+        {"id": "eval", "label": "4 évaluations enregistrées\nJSON, rapports et courbes", "kind": "evidence"},
+        {"id": "meta", "label": "Provenance et synthèses\nDVC / MLflow / CSV", "kind": "evidence"}
+      ],
+      "edges": [["raw", "det"], ["raw", "pvf"], ["det", "dsplit"], ["pvf", "csplit"], ["dsplit", "dtrain"], ["csplit", "ctrain"], ["dtrain", "weights"], ["ctrain", "weights"], ["weights", "eval"], ["eval", "meta"]]
+    },
+    {
+      "id": "02-deep-learning-models",
+      "title": "Modèles indépendants et domaines d'entrée",
+      "caption": "Le logiciel ne chaîne pas automatiquement les boîtes YOLO vers ResNet18. Le crop thermique est fourni par l'utilisateur. ViT-Tiny est un comparateur hors endpoint ; le dessin ne prétend pas reproduire toutes les couches internes.",
+      "sources": ["src/inference/pipeline.py", "src/classification/train_resnet18.py", "src/classification/train_vit.py"],
+      "nodes": [
+        {"id": "upload", "label": "Image choisie par l'utilisateur\nvalidation JPEG / PNG / TIFF", "kind": "data"},
+        {"id": "task", "label": "Sélection explicite\nde la tâche", "kind": "process"},
+        {"id": "panel", "label": "YOLO11n Panel\nimgsz 640 / classe panel\nbackbone, fusion, tête bbox", "kind": "model"},
+        {"id": "defect", "label": "YOLO11n Defect\nimgsz 640 / classe defect\nbackbone, fusion, tête bbox", "kind": "model"},
+        {"id": "thermal", "label": "Crop thermique compatible\nRGB, 224 × 224\nnormalisation ImageNet", "kind": "process"},
+        {"id": "resnet", "label": "ResNet18 + tête 10 classes\ncheckpoint local / softmax", "kind": "model"},
+        {"id": "boxes", "label": "Boîtes + classes\n+ confiances", "kind": "evidence"},
+        {"id": "classes", "label": "Classe et probabilités\n10 catégories PVF-10", "kind": "evidence"},
+        {"id": "test", "label": "Même test groupé\n559 images", "kind": "data"},
+        {"id": "vit", "label": "ViT-Tiny patch16 224\ncomparaison scientifique\npas d'endpoint de service", "kind": "comparison"}
+      ],
+      "edges": [["upload", "task"], ["task", "panel"], ["task", "defect"], ["task", "thermal"], ["thermal", "resnet"], ["panel", "boxes"], ["defect", "boxes"], ["resnet", "classes"], ["test", "vit", "évaluation historique", "dashed"], ["test", "resnet", "évaluation historique", "dashed"]]
+    },
+    {
+      "id": "03-fastapi-frontend",
+      "title": "Frontend, FastAPI, modèles et historique",
+      "caption": "Le navigateur appelle une URL accessible depuis l'hôte, pas le DNS privé du cluster. Le cache est partitionné par URL API ; l'import legacy exige une action explicite. Les exports utilisent les résultats réels et ne réécrivent pas les anciennes inspections.",
+      "sources": ["src/api/main.py", "src/api/history.py", "src/api/contracts.py", "frontend/src/components/solar/workspace.tsx"],
+      "nodes": [
+        {"id": "ui", "label": "Navigateur\n8 pages / paramètres / exports", "kind": "process"},
+        {"id": "cache", "label": "Cache local par URL API\nlegacy conservé séparément", "kind": "data"},
+        {"id": "api", "label": "FastAPI\nupload, CORS, contrats\nhealth / ready", "kind": "process"},
+        {"id": "pipeline", "label": "Pipeline d'inférence\nthreadpool + verrou partagé", "kind": "model"},
+        {"id": "weights", "label": "3 modèles opérationnels\ncheckpoints locaux en lecture", "kind": "data"},
+        {"id": "db", "label": "SQLite persistante\ninspections + aperçu PNG", "kind": "data"},
+        {"id": "response", "label": "Résultat validé + identité\ndimensions + durées définies", "kind": "evidence"},
+        {"id": "export", "label": "Canvas annoté / original\nexport JSON et PNG", "kind": "evidence"},
+        {"id": "monitor", "label": "Monitoring / dashboard\ntélémétrie et provenance", "kind": "evidence"}
+      ],
+      "edges": [["ui", "api", "multipart / GET"], ["ui", "cache"], ["api", "pipeline"], ["weights", "pipeline"], ["pipeline", "db", "sauvegarde ciblée"], ["pipeline", "response"], ["response", "ui"], ["db", "api", "historique / aperçu"], ["ui", "export"], ["api", "monitor"]]
+    },
+    {
+      "id": "04-dvc-mlflow",
+      "title": "Traçabilité DVC, MLflow et snapshot public",
+      "caption": "Les checkpoints sont chargés depuis le système de fichiers, pas automatiquement depuis le registre MLflow. Les remotes configurés ne prouvent ni accès distant ni synchronisation. Le snapshot est une capture datée, pas une liaison active aux services.",
+      "sources": ["src/api/dashboard.py", "src/api/dashboard_snapshot.py", "configs/dashboard-snapshot.json", "src/inference/pipeline.py"],
+      "nodes": [
+        {"id": "git", "label": "Git\ncode / métadonnées / contrats", "kind": "process"},
+        {"id": "dvc", "label": "Descripteurs DVC\n7 datasets + 4 checkpoints", "kind": "evidence"},
+        {"id": "private", "label": "Artefacts privés locaux\ncorpus, poids, cache", "kind": "data"},
+        {"id": "registry", "label": "MLflow local\n4 modèles enregistrés\nversion 1 / statut de registre", "kind": "data"},
+        {"id": "csv", "label": "4 benchmarks / 5 CSV\nrapports historiques", "kind": "evidence"},
+        {"id": "snapshot", "label": "Snapshot public allowlisté\n26 sources + empreintes\nprovenance / fraîcheur", "kind": "evidence"},
+        {"id": "dashboard", "label": "Pages Model / Dataset / MLOps\nsources montées prioritaires", "kind": "process"},
+        {"id": "runtime", "label": "Pipeline de service\npoids locaux réels", "kind": "model"},
+        {"id": "remote", "label": "Remotes / MLflow HTTP\nconnectivité non vérifiée", "kind": "comparison"}
+      ],
+      "edges": [["git", "dvc"], ["dvc", "private", "référence de contenu"], ["registry", "snapshot", "extraction locale"], ["csv", "snapshot"], ["dvc", "snapshot"], ["snapshot", "dashboard"], ["private", "runtime", "lecture seule des poids"], ["dvc", "remote", "configuration seulement", "dashed"]]
+    },
+    {
+      "id": "05-ci-delivery",
+      "title": "CI validée et livraison sous contrôle explicite",
+      "caption": "Run 45162795286, tentative 1, commit ae52ff9 : quatre jobs SUCCESS. Les images du runner sont éphémères, sans poids. Aucun registre d'images n'est alimenté et aucun déploiement n'est déclenché par ce workflow.",
+      "sources": [".github/workflows/ci.yml", "scripts/ci_smoke_images.py"],
+      "nodes": [
+        {"id": "source", "label": "Branche publiée\ncodex/phase4-publication-ci\ncommit ae52ff9", "kind": "evidence"},
+        {"id": "python", "label": "Python Quality\ncompilation + Ruff", "kind": "process"},
+        {"id": "backend", "label": "Backend API Tests\n170 tests / CPU / snapshot", "kind": "process"},
+        {"id": "front", "label": "Frontend\n124 tests / types / build", "kind": "process"},
+        {"id": "docker", "label": "Docker Build\nCompose + 2 images\nsmokes sans poids ni réseau", "kind": "process"},
+        {"id": "proof", "label": "4 jobs SUCCESS\njournaux et empreintes", "kind": "evidence"},
+        {"id": "gate", "label": "Décision distincte du propriétaire\nPR / fusion / déploiement\nnon exécutés en phase 5", "kind": "comparison"},
+        {"id": "cluster", "label": "Kubernetes existant\nimages postfix-20261121", "kind": "data"}
+      ],
+      "edges": [["source", "python"], ["source", "backend"], ["source", "front"], ["python", "docker"], ["backend", "docker"], ["front", "docker"], ["docker", "proof"], ["proof", "gate", "pas d'automatisation", "dashed"], ["gate", "cluster", "autorisation future requise", "dashed"]]
+    },
+    {
+      "id": "06-kubernetes-deployed",
+      "title": "Déploiement local actuellement documenté",
+      "caption": "Topologie issue des manifestes et des preuves de phase 3, relue sans commande Kubernetes en phase 5. Les images postfix-20261121 sont distinctes du code publié ae52ff9. Les accès port-forward sont une procédure documentée, pas une opération lancée pour créer cette figure.",
+      "sources": ["kubernetes/solarvision-api.yaml", "kubernetes/solarvision-frontend.yaml"],
+      "nodes": [
+        {"id": "browser", "label": "Navigateur hôte\naccès documenté 8082 / 18000", "kind": "process"},
+        {"id": "frontendservice", "label": "Service frontend ClusterIP\n8081 → 8081", "kind": "process"},
+        {"id": "apiservice", "label": "Service API ClusterIP\n8000 → 8000", "kind": "process"},
+        {"id": "frontend", "label": "Frontend : 1 réplica\npostfix-20261121\nreadiness/liveness sur /", "kind": "model"},
+        {"id": "api", "label": "FastAPI : 1 réplica, Recreate\npostfix-20261121\n/health + /ready", "kind": "model"},
+        {"id": "weights", "label": "hostPath models / runs\nmontages en lecture seule", "kind": "data"},
+        {"id": "pvc", "label": "PVC solarvision-history-pvc\n1 Gi / ReadWriteOnce\nSQLite dans /app/storage", "kind": "data"},
+        {"id": "scope", "label": "Kind local : kind-solarvision\nnamespace solarvision\n21 inspections à la fin de phase 3", "kind": "evidence"}
+      ],
+      "edges": [["browser", "frontendservice", "port-forward 8082"], ["browser", "apiservice", "port-forward 18000"], ["frontendservice", "frontend"], ["apiservice", "api"], ["weights", "api"], ["api", "pvc"], ["pvc", "scope"], ["frontend", "scope"]]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# Documentation environment only; do not install into the existing app venv.
+reportlab==4.4.9
+pypdf==6.21.4
+pdfplumber==0.11.9
+Pillow==13.0.0
+matplotlib==3.11.2
+markdown-it-py==4.2.0

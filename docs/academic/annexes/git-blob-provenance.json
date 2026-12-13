@@ -1,0 +1,213 @@
+{
+  "reference_commit": "ae52ff9b5f16ef02943d22b8ddea8b0586954aad",
+  "scope": "Hashes in extraction manifests identify local file bytes. This annex also identifies actual published Git blob bytes; CRLF/LF conversion can change hashes without changing parsed values.",
+  "files": [
+    {
+      "path": ".dockerignore",
+      "local_worktree_sha256": "442c0ecea83c124c4128b3e9726e7f017c0a610bf598055c4e83dbb9830d46a4",
+      "local_size_bytes": 303,
+      "published_blob_sha256": "0b2fbfc2c671bdca5a3c61a95b8079a217bec1e3609f59becb8e3085e5597f6a",
+      "published_blob_size_bytes": 290,
+      "exact_bytes_equal": false,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": ".gitattributes",
+      "local_worktree_sha256": "e0cdbddf795cbec25897cf797e1c6e2f188c802146fee7cd19f5af0f0074aeea",
+      "local_size_bytes": 914,
+      "published_blob_sha256": "e0cdbddf795cbec25897cf797e1c6e2f188c802146fee7cd19f5af0f0074aeea",
+      "published_blob_size_bytes": 914,
+      "exact_bytes_equal": true,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": "Dockerfile",
+      "local_worktree_sha256": "fed219e1aa90b7960c19e9d2ab9eb04b54662f29dcbee258a5fcbab2115fce12",
+      "local_size_bytes": 1652,
+      "published_blob_sha256": "99a7db5a7975bc561d9b4e5e2da17cb9fb763da4b332e932839779618d3e6c81",
+      "published_blob_size_bytes": 1613,
+      "exact_bytes_equal": false,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": "compose.yaml",
+      "local_worktree_sha256": "a475cc4737689b00fda6ce53830dbb7d071b2333a4eb79049d7384c999002b61",
+      "local_size_bytes": 2402,
+      "published_blob_sha256": "a7935ec5baf8b8575e5ce1c1a1888c972707ee95a7007db790b8e06b6eef20b2",
+      "published_blob_size_bytes": 2339,
+      "exact_bytes_equal": false,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": "data/raw/defect_detection.dvc",
+      "local_worktree_sha256": "08f8c52beeecba267573048d30a29e80d27d9f3f9ab893bcf03f566b60c28dd0",
+      "local_size_bytes": 128,
+      "published_blob_sha256": "08f8c52beeecba267573048d30a29e80d27d9f3f9ab893bcf03f566b60c28dd0",
+      "published_blob_size_bytes": 128,
+      "exact_bytes_equal": true,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": "data/raw/external_validation.dvc",
+      "local_worktree_sha256": "4a79fd2b85aefe64002f80d0b817f18c4cf211ba517dc2a561f8c8b5b569bfe3",
+      "local_size_bytes": 127,
+      "published_blob_sha256": "4a79fd2b85aefe64002f80d0b817f18c4cf211ba517dc2a561f8c8b5b569bfe3",
+      "published_blob_size_bytes": 127,
+      "exact_bytes_equal": true,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": "data/raw/infrared_solar_modules.dvc",
+      "local_worktree_sha256": "ff7646961e8b299d8a3c893d9342956297ea3e9e8188d74745cda2809f7b5f1f",
+      "local_size_bytes": 128,
+      "published_blob_sha256": "ff7646961e8b299d8a3c893d9342956297ea3e9e8188d74745cda2809f7b5f1f",
+      "published_blob_size_bytes": 128,
+      "exact_bytes_equal": true,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": "data/raw/panel_detection.dvc",
+      "local_worktree_sha256": "21b6f78032a67608b74961b96e923a0633db82713d2321a91c11f909e68c7348",
+      "local_size_bytes": 123,
+      "published_blob_sha256": "21b6f78032a67608b74961b96e923a0633db82713d2321a91c11f909e68c7348",
+      "published_blob_size_bytes": 123,
+      "exact_bytes_equal": true,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": "data/raw/pvf10.dvc",
+      "local_worktree_sha256": "f711edfeebcf84eaca0033b2d7bf26bcc7e6a7293ccea56ee24e07a1c3115bad",
+      "local_size_bytes": 114,
+      "published_blob_sha256": "f711edfeebcf84eaca0033b2d7bf26bcc7e6a7293ccea56ee24e07a1c3115bad",
+      "published_blob_size_bytes": 114,
+      "exact_bytes_equal": true,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": "data/raw/rgb_thermal.dvc",
+      "local_worktree_sha256": "0422b4643ed2e11d6b346182beec3d7426c2520ab108afce5f5c1aa1d37c9d75",
+      "local_size_bytes": 119,
+      "published_blob_sha256": "0422b4643ed2e11d6b346182beec3d7426c2520ab108afce5f5c1aa1d37c9d75",
+      "published_blob_size_bytes": 119,
+      "exact_bytes_equal": true,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": "data/raw/thermal_json_samples.dvc",
+      "local_worktree_sha256": "84790209eac07f1e43b2997359fec24f41b572abf875352613cf8efbf619dd20",
+      "local_size_bytes": 127,
+      "published_blob_sha256": "84790209eac07f1e43b2997359fec24f41b572abf875352613cf8efbf619dd20",
+      "published_blob_size_bytes": 127,
+      "exact_bytes_equal": true,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": "frontend/Dockerfile",
+      "local_worktree_sha256": "ba01ede16bfd189b9db80e2de44482a7e19afa88a6267b88aa00fb907aff03b6",
+      "local_size_bytes": 912,
+      "published_blob_sha256": "ba01ede16bfd189b9db80e2de44482a7e19afa88a6267b88aa00fb907aff03b6",
+      "published_blob_size_bytes": 912,
+      "exact_bytes_equal": true,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": "kubernetes/solarvision-api.yaml",
+      "local_worktree_sha256": "025b532e1883fba57954e92901d513947f8944830a7fab6d0b08d7cea801d80c",
+      "local_size_bytes": 3404,
+      "published_blob_sha256": "2ebcf0390af34293be02b214208065e8fbefaa44b2da6b2c6b191820258c0582",
+      "published_blob_size_bytes": 3251,
+      "exact_bytes_equal": false,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": "kubernetes/solarvision-frontend.yaml",
+      "local_worktree_sha256": "fc4e065a342832b1b7a31e64f7c361d540e0ec3df40e8921652b821af3e807ac",
+      "local_size_bytes": 1864,
+      "published_blob_sha256": "e5972a43776b6d3b1b437d4eb28e18c6fceeb25e4717c6744516e7aba76d8d5b",
+      "published_blob_size_bytes": 1778,
+      "exact_bytes_equal": false,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": "reports/classification/resnet18/test_metrics.json",
+      "local_worktree_sha256": "7d9339154f4aa21cf5d5b589f3407e3fe9febd24d7a72c365c94084656192dd3",
+      "local_size_bytes": 204,
+      "published_blob_sha256": "7d9339154f4aa21cf5d5b589f3407e3fe9febd24d7a72c365c94084656192dd3",
+      "published_blob_size_bytes": 204,
+      "exact_bytes_equal": true,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": "reports/classification/vit_tiny/test_metrics.json",
+      "local_worktree_sha256": "fea0a303c0a9f4e67847d94cca0335ecb8a656e158222a88dd621b3480c80e87",
+      "local_size_bytes": 203,
+      "published_blob_sha256": "fea0a303c0a9f4e67847d94cca0335ecb8a656e158222a88dd621b3480c80e87",
+      "published_blob_size_bytes": 203,
+      "exact_bytes_equal": true,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": "reports/detection/defect/test_metrics.json",
+      "local_worktree_sha256": "8afc47aa54c22622fd42d1c4738ea3fb1380f64c0ef1d6e2d9d0dd9d87677b3e",
+      "local_size_bytes": 138,
+      "published_blob_sha256": "8afc47aa54c22622fd42d1c4738ea3fb1380f64c0ef1d6e2d9d0dd9d87677b3e",
+      "published_blob_size_bytes": 138,
+      "exact_bytes_equal": true,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": "reports/detection/panel/test_metrics.json",
+      "local_worktree_sha256": "a08a14df9852448289b296751c81459067cbb1a567dd6129d84c2efb07f779a4",
+      "local_size_bytes": 139,
+      "published_blob_sha256": "a08a14df9852448289b296751c81459067cbb1a567dd6129d84c2efb07f779a4",
+      "published_blob_size_bytes": 139,
+      "exact_bytes_equal": true,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": "scripts/build_dashboard_snapshot.py",
+      "local_worktree_sha256": "c34d1063c9b53df2a38fd37613240ddd77bbd30ce37bf15c7aabc420ecb40cde",
+      "local_size_bytes": 2882,
+      "published_blob_sha256": "c34d1063c9b53df2a38fd37613240ddd77bbd30ce37bf15c7aabc420ecb40cde",
+      "published_blob_size_bytes": 2882,
+      "exact_bytes_equal": true,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": "scripts/check_public_snapshot.py",
+      "local_worktree_sha256": "5f2521bc3b53b5b537e77269556d6c196cc00e079e3b37bd90e9e2a81f07a87e",
+      "local_size_bytes": 3149,
+      "published_blob_sha256": "5f2521bc3b53b5b537e77269556d6c196cc00e079e3b37bd90e9e2a81f07a87e",
+      "published_blob_size_bytes": 3149,
+      "exact_bytes_equal": true,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": "scripts/ci_smoke_images.py",
+      "local_worktree_sha256": "f3f057e6ae468dc7bbc65cded0f865c0eccb6696a4129967c3b6acc2fff23c0a",
+      "local_size_bytes": 4996,
+      "published_blob_sha256": "f3f057e6ae468dc7bbc65cded0f865c0eccb6696a4129967c3b6acc2fff23c0a",
+      "published_blob_size_bytes": 4996,
+      "exact_bytes_equal": true,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": "src/api/main.py",
+      "local_worktree_sha256": "35b6a62166652e1d2d4d3dcf6cae4e6517c426dc35662be28661f99673b4f03c",
+      "local_size_bytes": 11160,
+      "published_blob_sha256": "35b6a62166652e1d2d4d3dcf6cae4e6517c426dc35662be28661f99673b4f03c",
+      "published_blob_size_bytes": 11160,
+      "exact_bytes_equal": true,
+      "equal_after_crlf_to_lf": true
+    },
+    {
+      "path": "src/inference/pipeline.py",
+      "local_worktree_sha256": "60ffc7ca338b4317ca8240b2a3fdce16bb66a2ec7a2ff715cc4e9b806a4fc70a",
+      "local_size_bytes": 3421,
+      "published_blob_sha256": "36d7f1d1b3124d7e10173e6c4921ff1fad4e166b67dc7eb7546bb5e007c9ada2",
+      "published_blob_size_bytes": 3314,
+      "exact_bytes_equal": false,
+      "equal_after_crlf_to_lf": true
+    }
+  ]
+}
