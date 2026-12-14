@@ -1,0 +1,89 @@
+# SolarVision monitoring stack (phase 9): Prometheus + Alertmanager + Grafana + a local alert sink.
+# Start with scripts/start_monitoring.ps1. Every published port is bound to 127.0.0.1 (no public admin interface).
+# The API (127.0.0.1:8000) and the pipeline exporter (127.0.0.1:9108) run on the host; host.docker.internal reaches them.
+name: solarvision-monitoring
+
+x-host: &host
+  extra_hosts: ["host.docker.internal:host-gateway"]
+  restart: unless-stopped
+
+services:
+  prometheus:
+    <<: *host
+    image: prom/prometheus:v3.5.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --web.enable-lifecycle
+    ports: ["127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"]
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9090/-/healthy"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    depends_on: [alertmanager]
+
+  alertmanager:
+    <<: *host
+    image: prom/alertmanager:v0.28.1
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    ports: ["127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093"]
+    volumes:
+      - ./monitoring/alertmanager:/etc/alertmanager:ro
+      - alertmanager-data:/alertmanager
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9093/-/healthy"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    depends_on: [alert-sink]
+
+  alert-sink:
+    <<: *host
+    image: python:3.11-slim
+    command: ["python", "/app/receiver.py"]
+    environment: {SINK_DIR: /data, SINK_PORT: "9095"}
+    ports: ["127.0.0.1:${ALERT_SINK_PORT:-9095}:9095"]
+    volumes:
+      - ./monitoring/alert_sink/receiver.py:/app/receiver.py:ro
+      - alert-sink-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:9095/health',timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+  grafana:
+    <<: *host
+    image: grafana/grafana:12.1.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?run scripts/start_monitoring.ps1, it generates .monitoring/grafana-admin-password}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_SERVER_ROOT_URL: http://127.0.0.1:${GRAFANA_PORT:-3000}
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3000}:3000"]
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:3000/api/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    depends_on: [prometheus]
+
+volumes:
+  prometheus-data:
+  alertmanager-data:
+  alert-sink-data:
+  grafana-data:

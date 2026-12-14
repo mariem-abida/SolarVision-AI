@@ -1,0 +1,18 @@
+flowchart TB
+  git["Git<br/>code / métadonnées / contrats"]
+  dvc["Descripteurs DVC<br/>7 datasets + 4 checkpoints"]
+  private["Artefacts privés locaux<br/>corpus, poids, cache"]
+  registry["MLflow local<br/>4 modèles enregistrés<br/>version 1 / statut de registre"]
+  csv["4 benchmarks / 5 CSV<br/>rapports historiques"]
+  snapshot["Snapshot public allowlisté<br/>26 sources + empreintes<br/>provenance / fraîcheur"]
+  dashboard["Pages Model / Dataset / MLOps<br/>sources montées prioritaires"]
+  runtime["Pipeline de service<br/>poids locaux réels"]
+  remote["Remotes / MLflow HTTP<br/>connectivité non vérifiée"]
+  git --> dvc
+  dvc -->|"référence de contenu"| private
+  registry -->|"extraction locale"| snapshot
+  csv --> snapshot
+  dvc --> snapshot
+  snapshot --> dashboard
+  private -->|"lecture seule des poids"| runtime
+  dvc -.->|"configuration seulement"| remote

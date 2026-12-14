@@ -1,0 +1,25 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad="0.18", nodesep="0.28", ranksep="0.52", fontname="Arial"];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=13, fontcolor="#10273d", margin="0.16,0.12", penwidth=1];
+  edge [fontname="Arial", fontsize=10, color="#647b8a", fontcolor="#455b69", arrowsize=0.65, penwidth=1];
+  raw [label="Corpus privés existants\n7 descripteurs DVC", fillcolor="#edf5f7", color="#7babb1"];
+  det [label="Préparation YOLO\nimages + annotations bbox", fillcolor="#f1f4fa", color="#869ab9"];
+  pvf [label="PVF-10 local : 5 577 images\nregroupement par source", fillcolor="#f1f4fa", color="#869ab9"];
+  dsplit [label="Splits détection\nprotocoles Panel / Defect", fillcolor="#edf5f7", color="#7babb1"];
+  csplit [label="Split groupé classification\n4 485 / 533 / 559", fillcolor="#edf5f7", color="#7babb1"];
+  dtrain [label="Apprentissages historiques\n2 YOLO11n indépendants", fillcolor="#e8f1ef", color="#579285"];
+  ctrain [label="Apprentissages historiques\nResNet18 / ViT-Tiny", fillcolor="#e8f1ef", color="#579285"];
+  weights [label="4 checkpoints privés\nidentifiés par empreinte", fillcolor="#edf5f7", color="#7babb1"];
+  eval [label="4 évaluations enregistrées\nJSON, rapports et courbes", fillcolor="#f7f3e8", color="#b69c57"];
+  meta [label="Provenance et synthèses\nDVC / MLflow / CSV", fillcolor="#f7f3e8", color="#b69c57"];
+  raw -> det [label="", style="solid"];
+  raw -> pvf [label="", style="solid"];
+  det -> dsplit [label="", style="solid"];
+  pvf -> csplit [label="", style="solid"];
+  dsplit -> dtrain [label="", style="solid"];
+  csplit -> ctrain [label="", style="solid"];
+  dtrain -> weights [label="", style="solid"];
+  ctrain -> weights [label="", style="solid"];
+  weights -> eval [label="", style="solid"];
+  eval -> meta [label="", style="solid"];
+}

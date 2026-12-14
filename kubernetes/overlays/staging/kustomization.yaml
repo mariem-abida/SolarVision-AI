@@ -1,0 +1,41 @@
+# Staging: an isolated namespace of the local Kind cluster (own PVC/SQLite history, same read-only model mounts).
+# Rendered with: kubectl kustomize --load-restrictor=LoadRestrictionsNone  (scripts/cd_deploy.py generates the
+# per-version layer that sets the image tags and the SOLARVISION_* identity variables).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: solarvision-staging
+resources:
+  - ../../solarvision-api.yaml
+  - ../../solarvision-frontend.yaml
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: solarvision
+      solarvision/environment: staging
+    includeSelectors: false
+patches:
+  - target: {kind: Deployment, name: solarvision-api}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: SOLARVISION_MONITOR_ORIGIN, value: staging}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: SOLARVISION_PROMETHEUS_URL, value: "http://prometheus.solarvision-monitoring.svc.cluster.local:9090"}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: SOLARVISION_ALERTMANAGER_URL, value: "http://alertmanager.solarvision-monitoring.svc.cluster.local:9093"}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: SOLARVISION_GRAFANA_URL, value: "http://grafana.solarvision-monitoring.svc.cluster.local:3000"}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: SOLARVISION_PREFECT_API_URL, value: "http://prefect-server.solarvision-staging.svc.cluster.local:4200/api"}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: SOLARVISION_MLFLOW_DB, value: /mlflow/registry.db}
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts/-
+        value: {name: mlflow-registry, mountPath: /mlflow, readOnly: true}
+      - op: add
+        path: /spec/template/spec/volumes/-
+        value: {name: mlflow-registry, persistentVolumeClaim: {claimName: mlops-mlflow-data, readOnly: true}}

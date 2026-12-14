@@ -1,0 +1,12 @@
+# Continuous Training policy (phase 8). Expensive behaviour is OFF by default.
+cooldown_hours: 24                  # minimum delay between two training starts of the same model
+max_epochs: 5                       # resource limit applied to training started by a CT trigger
+allow_automatic_full: false         # profile=full started by a non-manual trigger needs confirm_full=true
+auto_promote: false                 # an eligible candidate is only registered unless this is true (or the run asks)
+reevaluate_champion: true           # compare on the same test split: champion re-evaluated with the candidate protocol
+drift_signal:
+  synthetic_only: false             # phase 9: signals from the monitoring pipeline (payload.source=monitoring) are accepted
+  min_labeled_samples: 50           # drift never starts a supervised training without at least this many validated labelled samples
+  confirm_windows: 2                # consecutive drifted windows required before a signal is emitted
+performance_degradation:
+  min_drop: 0.05                    # payload {metric, baseline, value}: baseline - value must reach this drop

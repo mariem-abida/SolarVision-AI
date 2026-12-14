@@ -1,0 +1,578 @@
+{
+ "uid": "sv-model",
+ "title": "SolarVision - Model Monitoring",
+ "description": "Inference volume, served versions, outputs and drift/quality state. Confidence is NOT accuracy; quality needs real ground truth.",
+ "tags": [
+  "solarvision"
+ ],
+ "timezone": "browser",
+ "schemaVersion": 39,
+ "version": 1,
+ "editable": false,
+ "refresh": "15s",
+ "time": {
+  "from": "now-1h",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "table",
+   "title": "Model actually served",
+   "description": "version/md5 labels identify the checkpoint (local mode = historical dvc.lock md5; registry mode = champion version)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 6
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_model_info",
+     "legendFormat": "",
+     "refId": "A",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 2,
+   "type": "table",
+   "title": "Model loaded",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 12,
+    "h": 6
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_model_loaded",
+     "legendFormat": "",
+     "refId": "A",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 3,
+   "type": "timeseries",
+   "title": "Inferences per second by model",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 6,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "sum by (model, status)(rate(solarvision_inference_total[1m]))",
+     "legendFormat": "{{model}} {{status}}",
+     "refId": "A",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Inferences (selected range)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 6,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "sum by (model)(increase(solarvision_inference_total{status=\"ok\"}[$__range]))",
+     "legendFormat": "{{model}}",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 5,
+   "type": "timeseries",
+   "title": "Inference time p50 / p95 by model",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 6,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "histogram_quantile(0.5, sum by (le, model)(rate(solarvision_inference_duration_seconds_bucket[5m])))",
+     "legendFormat": "p50 {{model}}",
+     "refId": "A",
+     "instant": false,
+     "range": true
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "histogram_quantile(0.95, sum by (le, model)(rate(solarvision_inference_duration_seconds_bucket[5m])))",
+     "legendFormat": "p95 {{model}}",
+     "refId": "B",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 6,
+   "type": "heatmap",
+   "title": "Confidence distribution",
+   "description": "Model confidence (top-1 class or detection); not an accuracy",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 14,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "sum by (le)(increase(solarvision_prediction_confidence_bucket[$__rate_interval]))",
+     "legendFormat": "{{le}}",
+     "refId": "A",
+     "instant": false,
+     "range": true,
+     "format": "heatmap"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "calculate": false
+   }
+  },
+  {
+   "id": 7,
+   "type": "piechart",
+   "title": "Predicted classes (classification)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 14,
+    "w": 6,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "sum by (predicted_class)(increase(solarvision_predicted_class_total[$__range]))",
+     "legendFormat": "class {{predicted_class}}",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 8,
+   "type": "timeseries",
+   "title": "Detections per image (mean)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 14,
+    "w": 6,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "sum by (task)(rate(solarvision_detections_per_image_sum[5m])) / sum by (task)(rate(solarvision_detections_per_image_count[5m]))",
+     "legendFormat": "{{task}}",
+     "refId": "A",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 9,
+   "type": "timeseries",
+   "title": "Inference failures by category",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 22,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "sum by (task, error_type)(increase(solarvision_inference_failures_total[5m]))",
+     "legendFormat": "{{task}} {{error_type}}",
+     "refId": "A",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 10,
+   "type": "stat",
+   "title": "Drift state (data)",
+   "description": "insufficient_data / no_drift / drift_suspected / drift_confirmed / reference_missing. One image never proves drift: min samples and consecutive windows apply.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 22,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_drift_state{kind=\"data\"} == 1",
+     "legendFormat": "{{domain}}: {{state}}",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 11,
+   "type": "stat",
+   "title": "Drift state (prediction)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 22,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_drift_state{kind=\"prediction\"} == 1",
+     "legendFormat": "{{domain}}: {{state}}",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 12,
+   "type": "bargauge",
+   "title": "PSI per descriptor (last window)",
+   "description": "0.1 moderate / 0.25 major (convention). Pixel statistics, not temperatures.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 30,
+    "w": 12,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_drift_psi{kind=\"data\"}",
+     "legendFormat": "{{domain}} {{feature}}",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 13,
+   "type": "timeseries",
+   "title": "Pending samples and consecutive drifted windows",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 30,
+    "w": 12,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_drift_pending_samples",
+     "legendFormat": "pending {{domain}} {{kind}}",
+     "refId": "A",
+     "instant": false,
+     "range": true
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_drift_consecutive_windows",
+     "legendFormat": "consecutive {{domain}} {{kind}}",
+     "refId": "B",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 14,
+   "type": "table",
+   "title": "Supervised quality state",
+   "description": "unavailable_no_ground_truth means there are no real labels: nothing is estimated",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 39,
+    "w": 12,
+    "h": 6
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_model_quality_state == 1",
+     "legendFormat": "",
+     "refId": "A",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 15,
+   "type": "timeseries",
+   "title": "Measured quality (real labels only)",
+   "description": "Empty until real ground truth is attached",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 39,
+    "w": 12,
+    "h": 6
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_model_quality",
+     "legendFormat": "{{model}} {{metric}}",
+     "refId": "A",
+     "instant": false,
+     "range": true
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_model_quality_baseline",
+     "legendFormat": "baseline {{model}} {{metric}}",
+     "refId": "B",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  }
+ ],
+ "templating": {
+  "list": []
+ },
+ "annotations": {
+  "list": []
+ }
+}

@@ -1,0 +1,25 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad="0.18", nodesep="0.28", ranksep="0.52", fontname="Arial"];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=13, fontcolor="#10273d", margin="0.16,0.12", penwidth=1];
+  edge [fontname="Arial", fontsize=10, color="#647b8a", fontcolor="#455b69", arrowsize=0.65, penwidth=1];
+  upload [label="Image choisie par l'utilisateur\nvalidation JPEG / PNG / TIFF", fillcolor="#edf5f7", color="#7babb1"];
+  task [label="Sélection explicite\nde la tâche", fillcolor="#f1f4fa", color="#869ab9"];
+  panel [label="YOLO11n Panel\nimgsz 640 / classe panel\nbackbone, fusion, tête bbox", fillcolor="#e8f1ef", color="#579285"];
+  defect [label="YOLO11n Defect\nimgsz 640 / classe defect\nbackbone, fusion, tête bbox", fillcolor="#e8f1ef", color="#579285"];
+  thermal [label="Crop thermique compatible\nRGB, 224 × 224\nnormalisation ImageNet", fillcolor="#f1f4fa", color="#869ab9"];
+  resnet [label="ResNet18 + tête 10 classes\ncheckpoint local / softmax", fillcolor="#e8f1ef", color="#579285"];
+  boxes [label="Boîtes + classes\n+ confiances", fillcolor="#f7f3e8", color="#b69c57"];
+  classes [label="Classe et probabilités\n10 catégories PVF-10", fillcolor="#f7f3e8", color="#b69c57"];
+  test [label="Même test groupé\n559 images", fillcolor="#edf5f7", color="#7babb1"];
+  vit [label="ViT-Tiny patch16 224\ncomparaison scientifique\npas d'endpoint de service", fillcolor="#f5f1ec", color="#af916f"];
+  upload -> task [label="", style="solid"];
+  task -> panel [label="", style="solid"];
+  task -> defect [label="", style="solid"];
+  task -> thermal [label="", style="solid"];
+  thermal -> resnet [label="", style="solid"];
+  panel -> boxes [label="", style="solid"];
+  defect -> boxes [label="", style="solid"];
+  resnet -> classes [label="", style="solid"];
+  test -> vit [label="évaluation historique", style="dashed"];
+  test -> resnet [label="évaluation historique", style="dashed"];
+}

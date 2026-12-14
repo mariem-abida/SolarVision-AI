@@ -1,0 +1,254 @@
+# SolarVision MLOps platform for the STAGING namespace of the local Kind cluster (phase 10).
+# Prefect server + worker, MLflow server (registry copy), pipeline exporter and a registry-mode API that loads the MLflow champion
+# (historical checkpoints, or a promoted candidate from the shared candidates volume). Namespace `solarvision` is never referenced.
+# Applied by scripts/k8s_final.py (which sets the image tag); every image is pinned, every Service is ClusterIP.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: mlops-prefect-data}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 1Gi}}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: mlops-mlflow-data}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 2Gi}}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: mlops-ct-state}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 500Mi}}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: mlops-candidates}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 1Gi}}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: mlops-registry-api-history}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 500Mi}}
+---
+# ------------------------------------------------------------------------ Prefect server
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: prefect-server, labels: {app: prefect-server}}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: prefect-server}}
+  template:
+    metadata: {labels: {app: prefect-server}}
+    spec:
+      containers:
+        - name: prefect-server
+          image: solarvision-mlops:dev
+          imagePullPolicy: IfNotPresent
+          command: [prefect, server, start, --host, 0.0.0.0, --port, "4200"]
+          env:
+            - {name: PREFECT_HOME, value: /data/prefect}
+            - {name: PREFECT_SERVER_ANALYTICS_ENABLED, value: "false"}
+          ports: [{containerPort: 4200, name: http}]
+          readinessProbe: {httpGet: {path: /api/health, port: 4200}, initialDelaySeconds: 15, periodSeconds: 10}
+          livenessProbe: {httpGet: {path: /api/health, port: 4200}, initialDelaySeconds: 60, periodSeconds: 20, failureThreshold: 6}
+          resources: {requests: {cpu: 100m, memory: 384Mi}, limits: {memory: 1Gi}}
+          volumeMounts: [{name: data, mountPath: /data/prefect}]
+      volumes:
+        - {name: data, persistentVolumeClaim: {claimName: mlops-prefect-data}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: prefect-server}
+spec:
+  type: ClusterIP
+  selector: {app: prefect-server}
+  ports: [{name: http, port: 4200, targetPort: 4200}]
+---
+# ------------------------------------------------------------------------ MLflow server (registry copy; the real mlflow.db is never mounted)
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: mlflow, labels: {app: mlflow}}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: mlflow}}
+  template:
+    metadata: {labels: {app: mlflow}}
+    spec:
+      containers:
+        - name: mlflow
+          image: solarvision-mlops:dev
+          imagePullPolicy: IfNotPresent
+          command: [sh, -c]
+          args:
+            - >-
+              until [ -f /data/mlflow/registry.db ]; do echo waiting for the seeded registry copy; sleep 3; done;
+              exec mlflow server --backend-store-uri sqlite:////data/mlflow/registry.db --default-artifact-root /data/mlflow/artifacts
+              --host 0.0.0.0 --port 5000 --workers 1 --allowed-hosts "*"
+          ports: [{containerPort: 5000, name: http}]
+          readinessProbe: {httpGet: {path: /health, port: 5000}, initialDelaySeconds: 15, periodSeconds: 10, timeoutSeconds: 5}
+          livenessProbe: {httpGet: {path: /health, port: 5000}, initialDelaySeconds: 90, periodSeconds: 20, timeoutSeconds: 5, failureThreshold: 6}
+          resources: {requests: {cpu: 100m, memory: 512Mi}, limits: {memory: 2Gi}}
+          volumeMounts: [{name: data, mountPath: /data/mlflow}]
+      volumes:
+        - {name: data, persistentVolumeClaim: {claimName: mlops-mlflow-data}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: mlflow}
+spec:
+  type: ClusterIP
+  selector: {app: mlflow}
+  ports: [{name: http, port: 5000, targetPort: 5000}]
+---
+# ------------------------------------------------------------------------ Prefect worker (process pool, runs the SolarVision flows in-cluster)
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: prefect-worker, labels: {app: prefect-worker}}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: prefect-worker}}
+  template:
+    metadata: {labels: {app: prefect-worker}}
+    spec:
+      containers:
+        - name: worker
+          image: solarvision-mlops:dev
+          imagePullPolicy: IfNotPresent
+          command: [sh, -c]
+          args:
+            - >-
+              prefect work-pool inspect solarvision-kind >/dev/null 2>&1 || prefect work-pool create solarvision-kind --type process;
+              exec prefect worker start --pool solarvision-kind --type process
+          env:
+            - {name: PREFECT_API_URL, value: "http://prefect-server:4200/api"}
+            - {name: SOLARVISION_PREFECT_API_URL, value: "http://prefect-server:4200/api"}
+            - {name: SOLARVISION_STATE_DIR, value: /app/.prefect/state}
+            - {name: SOLARVISION_MLFLOW_URI, value: "sqlite:////data/mlflow/registry.db"}
+            - {name: SOLARVISION_CT_SCOPE, value: test}
+            - {name: SOLARVISION_PROFILE, value: smoke}
+            - {name: SOLARVISION_SMOKE_DATA, value: provided}
+            - {name: HF_HOME, value: /app/.cache/huggingface}
+            - {name: TORCH_HOME, value: /app/.cache/torch}
+          readinessProbe:
+            exec: {command: [python, -c, "import httpx;httpx.get('http://prefect-server:4200/api/health',timeout=3).raise_for_status()"]}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          livenessProbe:
+            exec: {command: [python, -c, "import httpx;httpx.get('http://prefect-server:4200/api/health',timeout=3).raise_for_status()"]}
+            initialDelaySeconds: 90
+            periodSeconds: 60
+            failureThreshold: 5
+          resources: {requests: {cpu: 250m, memory: 768Mi}, limits: {memory: 3Gi}}
+          volumeMounts:
+            - {name: ct-state, mountPath: /app/.prefect/state}
+            - {name: mlflow, mountPath: /data/mlflow}
+            - {name: candidates, mountPath: /app/candidates}
+            - {name: cache, mountPath: /app/.cache}
+      volumes:
+        - {name: ct-state, persistentVolumeClaim: {claimName: mlops-ct-state}}
+        - {name: mlflow, persistentVolumeClaim: {claimName: mlops-mlflow-data}}
+        - {name: candidates, persistentVolumeClaim: {claimName: mlops-candidates}}
+        - {name: cache, emptyDir: {}}
+---
+# ------------------------------------------------------------------------ pipeline exporter (Prefect runs, CT ledger, registry, deployments)
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: pipeline-exporter, labels: {app: pipeline-exporter}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: pipeline-exporter}}
+  template:
+    metadata: {labels: {app: pipeline-exporter}}
+    spec:
+      containers:
+        - name: exporter
+          image: solarvision-mlops:dev
+          imagePullPolicy: IfNotPresent
+          command: [python, -m, src.monitoring.exporter, --host, 0.0.0.0, --port, "9108"]
+          env:
+            - {name: SOLARVISION_PREFECT_API_URL, value: "http://prefect-server:4200/api"}
+            - {name: SOLARVISION_STATE_DIR, value: /app/.prefect/state}
+            - {name: SOLARVISION_MLFLOW_URI, value: "sqlite:////data/mlflow/registry.db"}
+          ports: [{containerPort: 9108, name: metrics}]
+          readinessProbe: {httpGet: {path: /metrics, port: 9108}, initialDelaySeconds: 10, periodSeconds: 15}
+          livenessProbe: {httpGet: {path: /metrics, port: 9108}, initialDelaySeconds: 30, periodSeconds: 30}
+          resources: {requests: {cpu: 50m, memory: 192Mi}, limits: {memory: 768Mi}}
+          volumeMounts:
+            - {name: ct-state, mountPath: /app/.prefect/state}
+            - {name: mlflow, mountPath: /data/mlflow, readOnly: true}
+      volumes:
+        - {name: ct-state, persistentVolumeClaim: {claimName: mlops-ct-state}}
+        - {name: mlflow, persistentVolumeClaim: {claimName: mlops-mlflow-data}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: pipeline-exporter}
+spec:
+  type: ClusterIP
+  selector: {app: pipeline-exporter}
+  ports: [{name: metrics, port: 9108, targetPort: 9108}]
+---
+# ------------------------------------------------------------------------ registry-mode API (serves the MLflow champion, verified by md5)
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: solarvision-api-registry, labels: {app: solarvision-api-registry}}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: solarvision-api-registry}}
+  template:
+    metadata: {labels: {app: solarvision-api-registry}}
+    spec:
+      initContainers:
+        - name: wait-for-mlflow
+          image: solarvision-mlops:dev
+          imagePullPolicy: IfNotPresent
+          command: [python, -c, "import httpx,time\nfor _ in range(120):\n    try:\n        httpx.get('http://mlflow:5000/health',timeout=3).raise_for_status();break\n    except Exception:\n        time.sleep(3)\nelse:\n    raise SystemExit('mlflow unreachable')"]
+      containers:
+        - name: api
+          image: solarvision-mlops:dev
+          imagePullPolicy: IfNotPresent
+          command: [uvicorn, src.api.main:app, --host, 0.0.0.0, --port, "8000"]
+          env:
+            - {name: SOLARVISION_MODEL_SOURCE, value: registry}
+            - {name: SOLARVISION_MLFLOW_URI, value: "http://mlflow:5000"}
+            - {name: SOLARVISION_ENVIRONMENT, value: staging-registry}
+            - {name: SOLARVISION_MONITOR_ORIGIN, value: staging}
+            - {name: SOLARVISION_PREFECT_API_URL, value: "http://prefect-server:4200/api"}
+            - {name: SOLARVISION_HISTORY_DB, value: /app/storage/inspections.sqlite3}
+            - {name: SOLARVISION_MONITOR_DB, value: /app/storage/monitoring.sqlite3}
+          ports: [{containerPort: 8000, name: http}]
+          startupProbe: {httpGet: {path: /health, port: 8000}, periodSeconds: 10, failureThreshold: 40}
+          readinessProbe: {httpGet: {path: /ready, port: 8000}, periodSeconds: 10}
+          livenessProbe: {httpGet: {path: /health, port: 8000}, periodSeconds: 30}
+          resources: {requests: {cpu: 250m, memory: 768Mi}, limits: {memory: 3Gi}}
+          volumeMounts:
+            - {name: models, mountPath: /app/models, readOnly: true}
+            - {name: runs, mountPath: /app/runs, readOnly: true}
+            - {name: candidates, mountPath: /app/candidates, readOnly: true}
+            - {name: history, mountPath: /app/storage}
+      volumes:
+        - name: models
+          hostPath: {path: /opt/solarvision/models, type: Directory}
+        - name: runs
+          hostPath: {path: /opt/solarvision/runs, type: Directory}
+        - {name: candidates, persistentVolumeClaim: {claimName: mlops-candidates, readOnly: true}}
+        - {name: history, persistentVolumeClaim: {claimName: mlops-registry-api-history}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: solarvision-api-registry}
+spec:
+  type: ClusterIP
+  selector: {app: solarvision-api-registry}
+  ports: [{name: http, port: 8000, targetPort: 8000}]

@@ -1,0 +1,759 @@
+{
+ "uid": "sv-system",
+ "title": "SolarVision - System & API Monitoring",
+ "description": "Availability, resources and HTTP behaviour of the API. Process / container / host / GPU series are separate; absent series are never faked.",
+ "tags": [
+  "solarvision"
+ ],
+ "timezone": "browser",
+ "schemaVersion": 39,
+ "version": 1,
+ "editable": false,
+ "refresh": "15s",
+ "time": {
+  "from": "now-1h",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "stat",
+   "title": "API scrape (up)",
+   "description": "Prometheus can reach the API /metrics endpoint",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "up{job=\"solarvision-api\"}",
+     "legendFormat": "",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "DOWN",
+         "color": "red"
+        },
+        "1": {
+         "text": "UP",
+         "color": "green"
+        }
+       }
+      }
+     ],
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "green",
+        "value": 1
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Readiness (all models loaded)",
+   "description": "Same contract as GET /ready",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 4,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_api_ready",
+     "legendFormat": "",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "DOWN",
+         "color": "red"
+        },
+        "1": {
+         "text": "UP",
+         "color": "green"
+        }
+       }
+      }
+     ],
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "green",
+        "value": 1
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "GPU readable",
+   "description": "1 only when NVML can read an NVIDIA GPU",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_gpu_available",
+     "legendFormat": "",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "NO GPU",
+         "color": "yellow"
+        },
+        "1": {
+         "text": "GPU",
+         "color": "green"
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Requests / s (5m)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "sum(rate(solarvision_http_requests_total[5m]))",
+     "legendFormat": "",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "5xx error ratio (5m)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "(sum(rate(solarvision_http_requests_total{status=~\"5..\"}[5m])) or vector(0)) / sum(rate(solarvision_http_requests_total[5m]))",
+     "legendFormat": "",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 6,
+   "type": "stat",
+   "title": "Uptime",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_process_uptime_seconds",
+     "legendFormat": "",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 7,
+   "type": "timeseries",
+   "title": "CPU (process vs host)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_process_cpu_percent",
+     "legendFormat": "API process (100 = 1 core)",
+     "refId": "A",
+     "instant": false,
+     "range": true
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_host_cpu_percent",
+     "legendFormat": "host / VM (all cores = 100)",
+     "refId": "B",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 8,
+   "type": "timeseries",
+   "title": "Memory",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 4,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_process_resident_memory_bytes",
+     "legendFormat": "API process RSS",
+     "refId": "A",
+     "instant": false,
+     "range": true
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_container_memory_bytes",
+     "legendFormat": "container cgroup",
+     "refId": "B",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 9,
+   "type": "timeseries",
+   "title": "Host memory %",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 4,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_host_memory_percent",
+     "legendFormat": "host / VM",
+     "refId": "A",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 10,
+   "type": "timeseries",
+   "title": "GPU utilisation and memory",
+   "description": "Shows 'No data' when no GPU is readable (no placeholder series)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 12,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_gpu_utilization_percent",
+     "legendFormat": "util % gpu {{gpu}}",
+     "refId": "A",
+     "instant": false,
+     "range": true
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "100 * solarvision_gpu_memory_used_bytes / solarvision_gpu_memory_total_bytes",
+     "legendFormat": "memory % gpu {{gpu}}",
+     "refId": "B",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 11,
+   "type": "timeseries",
+   "title": "Requests per second by route",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 12,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "sum by (route)(rate(solarvision_http_requests_total[1m]))",
+     "legendFormat": "{{route}}",
+     "refId": "A",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 12,
+   "type": "timeseries",
+   "title": "Responses by status code",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 20,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "sum by (status)(rate(solarvision_http_requests_total[1m]))",
+     "legendFormat": "{{status}}",
+     "refId": "A",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 13,
+   "type": "timeseries",
+   "title": "5xx error ratio",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 20,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "(sum(rate(solarvision_http_requests_total{status=~\"5..\"}[5m])) or vector(0)) / sum(rate(solarvision_http_requests_total[5m]))",
+     "legendFormat": "5xx ratio",
+     "refId": "A",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 14,
+   "type": "timeseries",
+   "title": "Mean latency",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 20,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "sum(rate(solarvision_http_request_duration_seconds_sum[5m])) / sum(rate(solarvision_http_request_duration_seconds_count[5m]))",
+     "legendFormat": "mean",
+     "refId": "A",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 15,
+   "type": "timeseries",
+   "title": "Latency percentiles (all routes)",
+   "description": "Percentiles need traffic: with few requests the histogram quantiles are coarse",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 28,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "histogram_quantile(0.50, sum by (le)(rate(solarvision_http_request_duration_seconds_bucket[5m])))",
+     "legendFormat": "p50",
+     "refId": "A",
+     "instant": false,
+     "range": true
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "histogram_quantile(0.95, sum by (le)(rate(solarvision_http_request_duration_seconds_bucket[5m])))",
+     "legendFormat": "p95",
+     "refId": "B",
+     "instant": false,
+     "range": true
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "histogram_quantile(0.99, sum by (le)(rate(solarvision_http_request_duration_seconds_bucket[5m])))",
+     "legendFormat": "p99",
+     "refId": "C",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 16,
+   "type": "timeseries",
+   "title": "Prediction latency p95 by task",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 28,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "histogram_quantile(0.95, sum by (le, task)(rate(solarvision_prediction_request_duration_seconds_bucket[5m])))",
+     "legendFormat": "{{task}}",
+     "refId": "A",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 17,
+   "type": "table",
+   "title": "Scrape targets",
+   "description": "Cluster/stack level view: every Prometheus target",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 36,
+    "w": 24,
+    "h": 6
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "up",
+     "legendFormat": "",
+     "refId": "A",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  }
+ ],
+ "templating": {
+  "list": []
+ },
+ "annotations": {
+  "list": []
+ }
+}

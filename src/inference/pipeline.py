@@ -16,18 +16,20 @@ CLASSIFIER_MODEL = ROOT / "models/classification/resnet18_best.pth"
 
 
 class SolarVisionPipeline:
-    def __init__(self):
+    def __init__(self, paths=None):
+        # paths: optional {'panel','defect','classifier'} verified by src.inference.serving
+        paths = paths or {}
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
         print(f"Loading SolarVision models on {self.device}...")
 
         # YOLO models
-        self.panel_model = YOLO(str(PANEL_MODEL))
-        self.defect_model = YOLO(str(DEFECT_MODEL))
+        self.panel_model = YOLO(str(paths.get("panel", PANEL_MODEL)))
+        self.defect_model = YOLO(str(paths.get("defect", DEFECT_MODEL)))
 
         # ResNet18 checkpoint
         checkpoint = torch.load(
-            CLASSIFIER_MODEL, map_location="cpu", weights_only=False
+            paths.get("classifier", CLASSIFIER_MODEL), map_location="cpu", weights_only=False
         )
 
         self.classes = checkpoint["classes"]

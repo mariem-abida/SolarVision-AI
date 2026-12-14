@@ -13,17 +13,30 @@ from uuid import uuid4
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response
-from PIL import Image, ImageOps, UnidentifiedImageError
+from fastapi.responses import JSONResponse, Response
+from PIL import (
+    Image,
+    ImageOps,
+    JpegImagePlugin,
+    PngImagePlugin,
+    TiffImagePlugin,
+    UnidentifiedImageError,
+)
 
 from src.api.contracts import HistoryImport, Inspection, Prediction
 from src.api.dashboard import request_metrics
 from src.api.dashboard import router as dashboard_router
 from src.api.history import get_preview, list_inspections, save_inspection
+from src.api.monitoring_ml import router as monitoring_ml_router
+from src.inference import serving
 from src.inference.pipeline import SolarVisionPipeline
+from src.monitoring import metrics as prom
+from src.monitoring import runtime as monitor
+from src.monitoring.evaluator import Evaluator
 
 logger = logging.getLogger(__name__)
 pipeline = None
+evaluator = Evaluator()
 inference_lock = threading.Lock()
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".tif", ".tiff"}
 MAX_FILE_SIZE = 20 * 1024 * 1024
@@ -34,11 +47,16 @@ MAX_PIXELS = 25_000_000
 async def lifespan(app: FastAPI):
     global pipeline
     try:
-        pipeline = await run_in_threadpool(SolarVisionPipeline)
+        # Default: historical paths. SOLARVISION_MODEL_SOURCE=registry: verified champion aliases only.
+        selected = await run_in_threadpool(serving.serving_paths)
+        pipeline = await run_in_threadpool(SolarVisionPipeline if selected is None else (lambda: SolarVisionPipeline(selected)))
     except Exception:
         logger.exception("Model loading failed; health and dashboard remain available")
         pipeline = None
+    prom.set_models(serving.describe(), model_availability())
+    evaluator.start()
     yield
+    evaluator.close()
     pipeline = None
 
 
@@ -46,7 +64,7 @@ app = FastAPI(title="SolarVision AI API", version="1.1.0", lifespan=lifespan)
 local_origins = [
     f"http://{host}:{port}"
     for host in ("localhost", "127.0.0.1")
-    for port in (8080, 8081)
+    for port in (8080, 8081, 8082)
 ]
 extra_origins = [
     value.strip().rstrip("/")
@@ -61,6 +79,7 @@ app.add_middleware(
 )
 
 app.include_router(dashboard_router)
+app.include_router(monitoring_ml_router)
 
 
 @app.middleware("http")
@@ -79,11 +98,30 @@ async def monitor_requests(request: Request, call_next):
             status,
             (perf_counter() - started) * 1000,
         )
+        # Prometheus labels use the route TEMPLATE only (never the raw path) to keep cardinality bounded.
+        prom.observe_http(request.method, getattr(route, "path", "unmatched"), status, perf_counter() - started)
+
+
+def open_upload_image(source: io.BytesIO):
+    # Use only the built-in codecs accepted by this upload API. Ultralytics
+    # patches Image.open to try installing an optional HEIF plugin on errors.
+    # Direct codecs keep validation offline and independent of import order.
+    for decoder in (
+        JpegImagePlugin.JpegImageFile,
+        PngImagePlugin.PngImageFile,
+        TiffImagePlugin.TiffImageFile,
+    ):
+        source.seek(0)
+        try:
+            return decoder(source)
+        except SyntaxError:
+            continue
+    raise UnidentifiedImageError("Expected a JPEG, PNG or TIFF image")
 
 
 def decode_image(data: bytes, thermal: bool):
     try:
-        with Image.open(io.BytesIO(data)) as original:
+        with io.BytesIO(data) as source, open_upload_image(source) as original:
             if original.width * original.height > MAX_PIXELS:
                 raise HTTPException(413, "Image exceeds 25 million pixels")
             if thermal and original.mode not in {"L", "RGB", "RGBA", "P"}:
@@ -96,6 +134,7 @@ def decode_image(data: bytes, thermal: bool):
     except (
         UnidentifiedImageError,
         OSError,
+        SyntaxError,
         ValueError,
         Image.DecompressionBombError,
     ) as exc:
@@ -126,19 +165,61 @@ async def save_upload(file: UploadFile, thermal: bool = False):
         image.close()
 
 
+def model_availability():
+    """Report actual model objects, independently of registry metadata."""
+    return {
+        mode: pipeline is not None
+        and getattr(pipeline, attribute, None) is not None
+        and callable(getattr(pipeline, method, None))
+        and (mode != "classify" or bool(getattr(pipeline, "classes", [])))
+        for mode, attribute, method in (
+            ("panels", "panel_model", "detect_panels"),
+            ("defects", "defect_model", "detect_defects"),
+            ("classify", "classifier", "classify_panel"),
+        )
+    }
+
+
 @app.get("/health")
 def health():
-    loaded = pipeline is not None
+    # Liveness remains HTTP 200 while the process can serve requests. Readiness
+    # is a separate contract so dashboards remain usable when a model is absent.
+    models = model_availability()
+    loaded = all(models.values())
     return {
-        "status": "healthy" if loaded else "unavailable",
+        "status": "healthy"
+        if loaded
+        else "partial"
+        if any(models.values())
+        else "unavailable",
         "models_loaded": loaded,
         "device": str(getattr(pipeline, "device", "unavailable")),
-        "models": {name: loaded for name in ("panels", "defects", "classify")},
+        "models": models,
         "classification_classes": list(getattr(pipeline, "classes", [])),
         "explanation": None
         if loaded
         else "Models unavailable. Check server logs and trained checkpoint mounts.",
     }
+
+
+@app.get("/metrics", include_in_schema=False)
+def prometheus_metrics():
+    body, content_type = prom.render()
+    return Response(body, media_type=content_type)
+
+
+@app.get("/version")
+def version():
+    # Read-only deployment identity (set by the image/manifest), used by post-deployment smoke tests.
+    return serving.describe()
+
+
+@app.get(
+    "/ready", responses={503: {"description": "Required inference models unavailable"}}
+)
+def readiness():
+    state = health()
+    return JSONResponse(state, status_code=200 if state["models_loaded"] else 503)
 
 
 def run_inference(mode, path):
@@ -162,7 +243,9 @@ def run_inference(mode, path):
 
 
 async def predict_image(mode: str, file: UploadFile):
-    if pipeline is None:
+    request_started_at = perf_counter()
+    if not model_availability().get(mode, False):
+        monitor.failure(mode, RuntimeError("unavailable"), perf_counter() - request_started_at, "model_unavailable")
         raise HTTPException(
             503, "Models unavailable. Check trained checkpoints and server logs."
         )
@@ -186,15 +269,22 @@ async def predict_image(mode: str, file: UploadFile):
             has_image=True,
         )
         try:
-            await run_in_threadpool(save_inspection, record, preview)
+            await run_in_threadpool(
+                save_inspection, record, preview, request_started_at=request_started_at
+            )
         except Exception:
             logger.exception("Could not persist inspection")
             prediction.persistence_error = "Inference completed; server history could not be saved. Keep the local record or export JSON."
+            prediction.request_duration_ms = round(
+                (perf_counter() - request_started_at) * 1000, 3
+            )
+        monitor.success(mode, prediction, preview, width, height, perf_counter() - request_started_at)
         return prediction
     except HTTPException:
         raise
     except Exception as exc:
         logger.exception("Inference failed for %s", mode)
+        monitor.failure(mode, exc, perf_counter() - request_started_at)
         raise HTTPException(500, "Model inference failed. Check server logs.") from exc
     finally:
         path.unlink(missing_ok=True)

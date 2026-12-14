@@ -1,0 +1,81 @@
+# SolarVision AI - parameters consumed by dvc.yaml and by the training/evaluation scripts.
+# Values under "full" reproduce the historical (scientific) runs. The "smoke" profile
+# (SOLARVISION_PROFILE=smoke) only checks that the pipeline wiring works: tiny data,
+# 1 epoch, everything written under .smoke/. Smoke numbers are NOT scientific results.
+seed: 42
+
+paths:
+  pvf10_source: data/processed/pvf10
+  pvf10_grouped: data/processed/pvf10_grouped
+  classification_models: models/classification
+  onnx_dir: models/onnx
+  classification_reports: reports/classification
+  detection_reports: reports/detection
+  mlflow_uri: sqlite:///mlflow.db
+
+classification:
+  epochs: 15
+  batch_size: 8
+  patience: 5
+  resnet18: {learning_rate: 0.0001}
+  vit_tiny: {learning_rate: 0.00003}
+
+detection:
+  imgsz: 640
+  batch: 8
+  epochs: 50
+  patience: 12
+  lr0: 0.001
+  optimizer: AdamW
+  device: "0"
+  panel:
+    data: configs/yolo_panel.yaml
+    init_weights: yolo11n.pt
+    project: runs/solarvision
+    name: panel_detection_full
+    exist_ok: false
+    best: runs/detect/runs/solarvision/panel_detection_full/weights/best.pt
+  defect:
+    data: configs/yolo_defect.yaml
+    init_weights: runs/solarvision/defect_detection_pilot/weights/best.pt
+    project: runs/solarvision
+    name: defect_detection_full-2   # historical run directory that holds the deployed checkpoint
+    exist_ok: true
+    best: runs/solarvision/defect_detection_full-2/weights/best.pt
+
+smoke:
+  root: .smoke
+  samples_per_class: 4        # classification images per class and split
+  detection_images: 8         # images per YOLO split
+  paths:
+    pvf10_grouped: .smoke/data/pvf10_grouped
+    classification_models: .smoke/models/classification
+    onnx_dir: .smoke/models/onnx
+    classification_reports: .smoke/reports/classification
+    detection_reports: .smoke/reports/detection
+    mlflow_uri: sqlite:///.smoke/mlflow.db
+    mlflow_artifacts: .smoke/mlruns
+  classification: {epochs: 1, batch_size: 4, patience: 1}
+  detection:
+    imgsz: 320
+    batch: 4
+    epochs: 1
+    patience: 1
+    panel:
+      data: .smoke/data/yolo_panel.yaml
+      init_weights: yolo11n.pt
+      project: .smoke/runs
+      name: panel
+      exist_ok: true
+      best: .smoke/runs/panel/weights/best.pt
+    defect:
+      data: .smoke/data/yolo_defect.yaml
+      init_weights: yolo11n.pt
+      project: .smoke/runs
+      name: defect
+      exist_ok: true
+      best: .smoke/runs/defect/weights/best.pt
+
+# Candidate profile (SOLARVISION_PROFILE=candidate + SOLARVISION_CANDIDATE_ID=<id>): deliberate retraining.
+# Outputs go to candidates/<id>/ and can never overwrite the historical checkpoints (see src/common/params.py).
+# Hyperparameters are the "full" ones unless overridden through SOLARVISION_OVERRIDES (JSON).

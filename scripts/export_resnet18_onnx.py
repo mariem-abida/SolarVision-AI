@@ -1,10 +1,13 @@
-﻿from pathlib import Path
+from pathlib import Path
 import torch
 import timm
 import onnx
 
-checkpoint_path = Path("models/classification/resnet18_best.pth")
-output_path = Path("models/onnx/resnet18_pvf10.onnx")
+from src.common import params as _params
+
+P = _params.load()
+checkpoint_path = Path(P["paths"]["classification_models"]) / "resnet18_best.pth"
+output_path = Path(P["paths"]["onnx_dir"]) / "resnet18_pvf10.onnx"
 
 checkpoint = torch.load(
     checkpoint_path,

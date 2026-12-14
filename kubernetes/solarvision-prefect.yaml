@@ -1,0 +1,70 @@
+# ==========================================
+# SOLARVISION AI - PREFECT SERVER (Kind)
+# Separate manifest: applying it never touches solarvision-api / solarvision-frontend.
+# Persistent SQLite metadata on a PVC. Point the API at it with
+#   SOLARVISION_PREFECT_API_URL=http://solarvision-prefect.solarvision.svc.cluster.local:4200/api
+# (the MLOps Center otherwise reports Prefect as unavailable, which is the default in-cluster state).
+# ==========================================
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: solarvision-prefect-pvc
+  namespace: solarvision
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: solarvision-prefect
+  namespace: solarvision
+  labels: {app: solarvision-prefect}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: solarvision-prefect}
+  template:
+    metadata:
+      labels: {app: solarvision-prefect}
+    spec:
+      containers:
+        - name: prefect-server
+          image: prefecthq/prefect:3.8.8-python3.11
+          imagePullPolicy: IfNotPresent
+          command: ["prefect", "server", "start", "--host", "0.0.0.0", "--port", "4200"]
+          ports:
+            - containerPort: 4200
+          env:
+            - {name: PREFECT_HOME, value: /data/prefect}
+            - {name: PREFECT_SERVER_ANALYTICS_ENABLED, value: "false"}
+          volumeMounts:
+            - {name: data, mountPath: /data/prefect}
+          readinessProbe:
+            httpGet: {path: /api/health, port: 4200}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /api/health, port: 4200}
+            initialDelaySeconds: 60
+            periodSeconds: 20
+            failureThreshold: 6
+          resources:
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {memory: 1Gi}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: solarvision-prefect-pvc}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: solarvision-prefect
+  namespace: solarvision
+spec:
+  selector: {app: solarvision-prefect}
+  ports:
+    - {name: http, port: 4200, targetPort: 4200}

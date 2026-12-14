@@ -1,0 +1,27 @@
+# Optional Prefect orchestration server (API + UI) with persistent metadata. Does not touch compose.yaml services.
+#   docker compose -f compose.prefect.yaml up -d      ->  UI http://127.0.0.1:4200
+# Flows still execute on a worker that has the project code/GPU (scripts/start_prefect.ps1 starts a host worker
+# pointed at PREFECT_API_URL=http://127.0.0.1:4200/api). Use ONE server at a time (host or container) on port 4200.
+services:
+  prefect-server:
+    image: prefecthq/prefect:3.8.8-python3.11
+    container_name: solarvision-prefect
+    command: prefect server start --host 0.0.0.0 --port 4200
+    ports:
+      - "127.0.0.1:${PREFECT_PORT:-4200}:4200"
+    environment:
+      PREFECT_HOME: /data/prefect
+      PREFECT_SERVER_ANALYTICS_ENABLED: "false"
+      PREFECT_API_URL: http://127.0.0.1:4200/api
+    volumes:
+      - solarvision-prefect:/data/prefect
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4200/api/health', timeout=5)"]
+      interval: 15s
+      timeout: 10s
+      retries: 8
+      start_period: 40s
+    restart: unless-stopped
+
+volumes:
+  solarvision-prefect:

@@ -1,0 +1,18 @@
+flowchart TB
+  source["Branche publiée<br/>codex/phase4-publication-ci<br/>commit ae52ff9"]
+  python["Python Quality<br/>compilation + Ruff"]
+  backend["Backend API Tests<br/>170 tests / CPU / snapshot"]
+  front["Frontend<br/>124 tests / types / build"]
+  docker["Docker Build<br/>Compose + 2 images<br/>smokes sans poids ni réseau"]
+  proof["4 jobs SUCCESS<br/>journaux et empreintes"]
+  gate["Décision distincte du propriétaire<br/>PR / fusion / déploiement<br/>non exécutés en phase 5"]
+  cluster["Kubernetes existant<br/>images postfix-20261121"]
+  source --> python
+  source --> backend
+  source --> front
+  python --> docker
+  backend --> docker
+  front --> docker
+  docker --> proof
+  proof -.->|"pas d'automatisation"| gate
+  gate -.->|"autorisation future requise"| cluster

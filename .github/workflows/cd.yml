@@ -1,0 +1,73 @@
+name: SolarVision AI CD
+
+# Continuous Delivery of the APPLICATION images only. Model weights/datasets are never part of an image:
+# they are versioned with DVC/MLflow and mounted (or resolved from the registry) at runtime.
+# Nothing is published unless a person starts this workflow manually and chooses `publish: true`.
+# Deployment to the local Kind cluster is NOT done here: a hosted runner cannot (and must not) reach it.
+# After this workflow, deploy locally with:  python scripts/cd_deploy.py deploy --manifest <downloaded images manifest>
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Push the verified images to GHCR (needs packages: write on this repository)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+  YOLO_OFFLINE: "true"
+  HF_HUB_OFFLINE: "1"
+
+jobs:
+  build-verify-publish:
+    name: Build, verify and (only when asked) publish versioned images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    # packages: write is only exercised by the last step, which runs solely when a person ticks `publish`.
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11.18"
+      - name: Compute immutable version (commit)
+        id: version
+        run: echo "version=${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+      - name: Build images, scan for private artefacts, verify the identity served by the API
+        run: python scripts/cd_build.py --version "${{ steps.version.outputs.version }}"
+      - name: Smoke the built images without weights or network
+        run: python scripts/ci_smoke_images.py --api-image "solarvision-api:${{ steps.version.outputs.version }}" --frontend-image "solarvision-frontend:${{ steps.version.outputs.version }}"
+      - name: Record the exact image identities (ids, labels, commit) in the job summary
+        run: |
+          echo '### Image identities' >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat ".deploy/images-${{ steps.version.outputs.version }}.json" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Push to GHCR and print the registry digests (manual, explicit)
+        if: ${{ inputs.publish }}
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          REGISTRY: ghcr.io/${{ github.repository_owner }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          for name in api frontend; do
+            docker tag "solarvision-$name:$VERSION" "$REGISTRY/solarvision-$name:$VERSION"
+            docker push "$REGISTRY/solarvision-$name:$VERSION" | tee -a push.log
+          done
+          echo '### Published digests' >> "$GITHUB_STEP_SUMMARY"
+          grep -o 'digest: sha256:[0-9a-f]*' push.log >> "$GITHUB_STEP_SUMMARY"

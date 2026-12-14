@@ -1,0 +1,36 @@
+# Phase 9 monitoring stack for the local Kind cluster (kind-solarvision). Own namespace: the `solarvision` namespace is never touched.
+# Render with: kubectl kustomize --load-restrictor=LoadRestrictionsNone kubernetes/monitoring | kubectl --context kind-solarvision apply -f -
+# (scripts/k8s_monitoring.py does it, creates the Grafana secret and loads the pinned images into Kind).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: solarvision-monitoring
+resources:
+  - monitoring.yaml
+configMapGenerator:
+  - name: prometheus-config
+    files:
+      - prometheus.yml=config/prometheus.yml
+  - name: prometheus-rules
+    files:
+      - solarvision.rules.yml=../../monitoring/prometheus/rules/solarvision.rules.yml
+  - name: alertmanager-config
+    files:
+      - alertmanager.yml=../../monitoring/alertmanager/alertmanager.yml
+  - name: alert-sink-code
+    files:
+      - receiver.py=../../monitoring/alert_sink/receiver.py
+  - name: grafana-datasources
+    files:
+      - prometheus.yml=../../monitoring/grafana/provisioning/datasources/prometheus.yml
+  - name: grafana-dashboard-providers
+    files:
+      - dashboards.yml=../../monitoring/grafana/provisioning/dashboards/dashboards.yml
+  - name: grafana-dashboards
+    files:
+      - system-api.json=../../monitoring/grafana/dashboards/system-api.json
+      - model-monitoring.json=../../monitoring/grafana/dashboards/model-monitoring.json
+      - mlops-pipeline.json=../../monitoring/grafana/dashboards/mlops-pipeline.json
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: solarvision-monitoring
+    includeSelectors: false

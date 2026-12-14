@@ -1,0 +1,845 @@
+{
+  "schema_version": 1,
+  "title": "SolarVision AI — Inspection intelligente des panneaux photovoltaïques par Deep Learning et MLOps",
+  "generated_at_utc": "2026-11-23T16:59:55.870600+00:00",
+  "phase": "5 — local academic documentation only",
+  "documentation_not_in_validated_commit": true,
+  "version": {
+    "branch": "codex/phase4-publication-ci",
+    "published_commit": "ae52ff9b5f16ef02943d22b8ddea8b0586954aad",
+    "published_tree": "2ba21ed633fbff6eeaddb39913815d1237163658",
+    "parent_commit": "2ee035158e306b0920d1afc39dc8cf88e3eed12c",
+    "main_at_phase4_closure": "8278696fb8a18525cdc9d84309847cbacba517c7",
+    "repository": "https://github.com/mariem-abida/SolarVision-AI",
+    "closure_evidence": "reports/audits/2026-11-23-pillow-publication-evidence/closing-recheck-result.json"
+  },
+  "source_reports": [
+    {
+      "path": "reports/audits/2026-11-20-full-functional-audit.md",
+      "size_bytes": 127333,
+      "sha256": "bed7a0832dd8be4f23fe80f73cffe7d9b5cbba45aee3a63a46bfc0ce7c290989"
+    },
+    {
+      "path": "reports/audits/2026-11-21-postfix-functional-audit.md",
+      "size_bytes": 41173,
+      "sha256": "0859d11882b0eb273c233d292d7adafde04d8b47f8d1afe13bf352fe8efe48ac"
+    },
+    {
+      "path": "reports/audits/2026-11-21-final-deployment-validation.md",
+      "size_bytes": 30447,
+      "sha256": "1a133e46b0740bf9abbaf60ffd9d0058d395d1c60b3801df104458ea1b05bf86"
+    },
+    {
+      "path": "reports/audits/2026-11-23-pillow-publication-ci-validation.md",
+      "size_bytes": 22496,
+      "sha256": "5a0d38c15d3b9f13c5161c2d0e3faa1a38821f0b538a68d649e27a2254839f9f"
+    }
+  ],
+  "ci": {
+    "run_id": 45162795286,
+    "attempt": 1,
+    "url": "https://github.com/mariem-abida/SolarVision-AI/actions/runs/45162795286",
+    "event": "push",
+    "workflow": {
+      "path": ".github/workflows/ci.yml",
+      "size_bytes": 5092,
+      "sha256": "f6051718891042b15ec08cd69f64ad9bba36b6fb8925d6ce592607eb2456fa28"
+    },
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 137652152201,
+        "name": "Frontend Quality and Build",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/mariem-abida/SolarVision-AI/actions/runs/45162795286/job/137652152201"
+      },
+      {
+        "id": 137652152641,
+        "name": "FastAPI Unit Tests",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/mariem-abida/SolarVision-AI/actions/runs/45162795286/job/137652152641"
+      },
+      {
+        "id": 137652152798,
+        "name": "Python Quality",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/mariem-abida/SolarVision-AI/actions/runs/45162795286/job/137652152798"
+      },
+      {
+        "id": 137652795931,
+        "name": "Docker Build",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/mariem-abida/SolarVision-AI/actions/runs/45162795286/job/137652795931"
+      }
+    ],
+    "api_tests": {
+      "passed": 170,
+      "warnings": 1,
+      "seconds": 9.21,
+      "warning": "Pillow corrupt-EXIF warning from the intentional truncated-TIFF invalid-upload fixture"
+    },
+    "frontend_tests": {
+      "passed": 124
+    },
+    "docker_smoke": {
+      "api": {
+        "health": 200,
+        "ready": 503,
+        "snapshot": "valid",
+        "recorded_evaluations": 4,
+        "recorded_datasets": 7,
+        "recorded_registry_versions": 4,
+        "recorded_csv_summaries": 5,
+        "real_inference": "NOT EXERCISED (weights absent by design)"
+      },
+      "frontend": {
+        "frontend": 200,
+        "public_runtime_config": 200,
+        "browser_api_url": "http://127.0.0.1:18000"
+      },
+      "isolation": "no network, published ports, host mounts, datasets or model weights"
+    },
+    "full_logs": [
+      {
+        "job_id": 137652152201,
+        "job_name": "Frontend Quality and Build",
+        "size_bytes": 45863,
+        "sha256": "25a0f1811bd6faca99d4985ba42cc00e63986a74dd3ad49d8398c4698a434a7c",
+        "evidence_path": "reports/audits/2026-11-23-pillow-publication-evidence/ci/final/job-137652152201.log"
+      },
+      {
+        "job_id": 137652152641,
+        "job_name": "FastAPI Unit Tests",
+        "size_bytes": 55175,
+        "sha256": "5f106f9bb6a3c19bf54598d6fa6b464980881eb0489a24837d8e4ad74be0f5c8",
+        "evidence_path": "reports/audits/2026-11-23-pillow-publication-evidence/ci/final/job-137652152641.log"
+      },
+      {
+        "job_id": 137652152798,
+        "job_name": "Python Quality",
+        "size_bytes": 20809,
+        "sha256": "546227fa6e88d2a1529a197da681680b6478cdfb0e3ebcb412d4943052180280",
+        "evidence_path": "reports/audits/2026-11-23-pillow-publication-evidence/ci/final/job-137652152798.log"
+      },
+      {
+        "job_id": 137652795931,
+        "job_name": "Docker Build",
+        "size_bytes": 115147,
+        "sha256": "4c4ee44f6cc8c5f86a299d70cee5057956a22b78b01c47cb1d8692ba98df98e0",
+        "evidence_path": "reports/audits/2026-11-23-pillow-publication-evidence/ci/final/job-137652795931.log"
+      }
+    ],
+    "no_automatic_deployment": true
+  },
+  "environments": {
+    "scientific_training_original": {
+      "status": "not_fully_reconstructed",
+      "note": "Historical metrics, split and artifact identities preserved; exact original training lock not established. Later CI CPU and observed Windows environments must not be substituted."
+    },
+    "ci_linux_cpu": {
+      "runner": "ubuntu-24.04",
+      "python": "3.11.18",
+      "node": "22.23.5",
+      "bun": "1.4.4",
+      "cuda_available": false,
+      "constraints": {
+        "path": "constraints-cpu.txt",
+        "size_bytes": 1673,
+        "sha256": "c9558516bd1a0bda0308d32146377fa7333a4086cfa6defda5f5b6158f49607b"
+      },
+      "constraint_count": 66,
+      "exact_package_constraints": {
+        "annotated-doc": "0.0.7",
+        "annotated-types": "0.8.0",
+        "anyio": "4.16.0",
+        "certifi": "2026.10.23",
+        "charset-normalizer": "3.5.2",
+        "click": "8.5.1",
+        "contourpy": "1.3.3",
+        "cycler": "0.12.1",
+        "fastapi": "0.165.0",
+        "filelock": "4.2.4",
+        "fonttools": "4.68.0",
+        "fsspec": "2026.9.0",
+        "h11": "0.16.0",
+        "hf-xet": "1.8.0",
+        "httpcore": "1.0.9",
+        "httpcore2": "2.16.2",
+        "httptools": "0.9.0",
+        "httpx": "0.28.1",
+        "httpx2": "2.16.2",
+        "huggingface-hub": "2.4.0",
+        "idna": "3.20",
+        "jinja2": "3.1.6",
+        "kiwisolver": "1.5.1",
+        "markupsafe": "3.0.3",
+        "matplotlib": "3.11.2",
+        "mpmath": "1.3.0",
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "nvidia-ml-py": "13.615.71",
+        "opencv-python": "5.1.0.95",
+        "opentelemetry-api": "1.45.2",
+        "packaging": "26.3",
+        "pillow": "13.0.0",
+        "pip": "26.3",
+        "polars": "2.1.0",
+        "polars-runtime-32": "2.1.0",
+        "psutil": "7.2.2",
+        "pydantic": "2.14.4",
+        "pydantic-core": "2.50.5",
+        "pyparsing": "3.3.3",
+        "python-dateutil": "4.0.0",
+        "python-dotenv": "1.2.4",
+        "python-multipart": "0.0.34",
+        "pyyaml": "6.0.3",
+        "requests": "2.34.2",
+        "safetensors": "0.8.0",
+        "setuptools": "79.0.1",
+        "starlette": "1.10.0",
+        "sympy": "1.14.0",
+        "timm": "1.0.31",
+        "torch": "2.15.0+cpu",
+        "torchvision": "0.29.2+cpu",
+        "tqdm": "4.70.1",
+        "truststore": "0.10.5",
+        "typing-extensions": "4.16.0",
+        "typing-inspection": "0.4.5",
+        "tzdata": "2026.6",
+        "ultralytics": "8.4.216",
+        "ultralytics-platform": "0.1.119",
+        "ultralytics-thop": "2.2.5",
+        "urllib3": "2.8.0",
+        "uvicorn": "0.54.0",
+        "uvloop": "0.23.0",
+        "watchfiles": "1.3.0",
+        "websockets": "17.4",
+        "wheel": "0.46.3"
+      },
+      "test_tools": {
+        "pytest": "9.2.0",
+        "httpx": "0.28.1",
+        "ruff": "0.17.5",
+        "PyYAML": "6.0.3"
+      },
+      "frontend_lockfile": {
+        "path": "frontend/bun.lock",
+        "size_bytes": 168796,
+        "sha256": "b15ce1b6114679e52de3fc9f148163515147b14a1cdc41bef137c7ff31f8e963"
+      },
+      "bitwise_build_reproducibility_claimed": false,
+      "limit": "apt OS packages are not individually hash locked; version pins alone do not authenticate wheel bytes."
+    },
+    "windows_observed_phase5": {
+      "observed_at_utc": "2026-11-23T16:59:55.884914+00:00",
+      "method": "Existing venv importlib.metadata and local CLI --version; no installation or model import.",
+      "python": "3.11.9",
+      "os": "Windows-10-10.0.26200-SP0",
+      "node": "26.13.1",
+      "bun": "1.4.4",
+      "docker_client": "29.9.3",
+      "git_client": "2.51.0.windows.2",
+      "packages": {
+        "torch": "2.11.0+cu128",
+        "torchvision": "0.26.0+cu128",
+        "timm": "1.0.30",
+        "ultralytics": "8.4.174",
+        "pillow": "12.3.0",
+        "numpy": "2.4.6",
+        "fastapi": "0.143.0",
+        "pydantic": "2.13.5",
+        "pytest": "9.2.0",
+        "httpx": "0.28.1"
+      },
+      "scope": "Current workstation only; neither original scientific training nor hosted CI CPU."
+    }
+  },
+  "models": [
+    {
+      "model": "resnet18",
+      "checkpoint_path": "models/classification/resnet18_best.pth",
+      "size_bytes": 44807819,
+      "sha256": "60589bcc89401e497b1edfff02a85225a30ac969e3b285c0a1e4b3398fcd03cd",
+      "used_by_inference_pipeline": true,
+      "recorded_checkpoint_epoch": 11,
+      "checkpoint_epoch_source": "reports/classification/resnet18/test_metrics.json",
+      "checkpoint_epoch_note": "Historical evaluation copied checkpoint epoch; weights not reopened in phase5.",
+      "preservation_evidence": "reports/audits/2026-11-23-pillow-publication-evidence/preservation-after.json"
+    },
+    {
+      "model": "vit_tiny",
+      "checkpoint_path": "models/classification/vit_tiny_best.pth",
+      "size_bytes": 22165315,
+      "sha256": "ec4686efa0c3f5399923b0952c1b9377b3a597976a1f90dfeffc69451b01a80a",
+      "used_by_inference_pipeline": false,
+      "recorded_checkpoint_epoch": 9,
+      "checkpoint_epoch_source": "reports/classification/vit_tiny/test_metrics.json",
+      "checkpoint_epoch_note": "Historical evaluation copied checkpoint epoch; weights not reopened in phase5.",
+      "preservation_evidence": "reports/audits/2026-11-23-pillow-publication-evidence/preservation-after.json"
+    },
+    {
+      "model": "yolo11n_panel",
+      "checkpoint_path": "runs/detect/runs/solarvision/panel_detection_full/weights/best.pt",
+      "size_bytes": 5461530,
+      "sha256": "6271a06dc9bea634a9f0d2b66cc9e089206a5bb51047032f0ad6a28a58e92ea1",
+      "used_by_inference_pipeline": true,
+      "recorded_checkpoint_epoch": null,
+      "checkpoint_epoch_source": null,
+      "checkpoint_epoch_note": "Internal best.pt epoch not established; do not substitute the CSV validation-best epoch.",
+      "preservation_evidence": "reports/audits/2026-11-23-pillow-publication-evidence/preservation-after.json"
+    },
+    {
+      "model": "yolo11n_defect",
+      "checkpoint_path": "runs/solarvision/defect_detection_full-2/weights/best.pt",
+      "size_bytes": 5472218,
+      "sha256": "f9cbac6b64c1aa19636eafe60126f7867ce4391f9a5d61c48eb81066d13a81c0",
+      "used_by_inference_pipeline": true,
+      "recorded_checkpoint_epoch": null,
+      "checkpoint_epoch_source": null,
+      "checkpoint_epoch_note": "Internal best.pt epoch not established; do not substitute the CSV validation-best epoch.",
+      "preservation_evidence": "reports/audits/2026-11-23-pillow-publication-evidence/preservation-after.json"
+    }
+  ],
+  "historical_evaluations": [
+    {
+      "model": "resnet18",
+      "path": "reports/classification/resnet18/test_metrics.json",
+      "size_bytes": 204,
+      "sha256": "7d9339154f4aa21cf5d5b589f3407e3fe9febd24d7a72c365c94084656192dd3",
+      "recorded_values": {
+        "accuracy": 0.9069767441860465,
+        "macro_precision": 0.8404279529993817,
+        "macro_recall": 0.8675758868224621,
+        "macro_f1": 0.8502329882415948,
+        "checkpoint_epoch": 11,
+        "test_images": 559
+      },
+      "scope": "Historical test evaluation, not recomputed."
+    },
+    {
+      "model": "vit_tiny",
+      "path": "reports/classification/vit_tiny/test_metrics.json",
+      "size_bytes": 203,
+      "sha256": "fea0a303c0a9f4e67847d94cca0335ecb8a656e158222a88dd621b3480c80e87",
+      "recorded_values": {
+        "accuracy": 0.8676207513416816,
+        "macro_precision": 0.7983386807855201,
+        "macro_recall": 0.8215239079793875,
+        "macro_f1": 0.8071172547462255,
+        "checkpoint_epoch": 9,
+        "test_images": 559
+      },
+      "scope": "Historical test evaluation, not recomputed."
+    },
+    {
+      "model": "yolo11n_panel",
+      "path": "reports/detection/panel/test_metrics.json",
+      "size_bytes": 139,
+      "sha256": "a08a14df9852448289b296751c81459067cbb1a567dd6129d84c2efb07f779a4",
+      "recorded_values": {
+        "precision": 0.9898189778353884,
+        "recall": 0.9874427621559605,
+        "map50": 0.9947295494872247,
+        "map50_95": 0.8775077829952705
+      },
+      "scope": "Historical test evaluation, not recomputed."
+    },
+    {
+      "model": "yolo11n_defect",
+      "path": "reports/detection/defect/test_metrics.json",
+      "size_bytes": 138,
+      "sha256": "8afc47aa54c22622fd42d1c4738ea3fb1380f64c0ef1d6e2d9d0dd9d87677b3e",
+      "recorded_values": {
+        "precision": 0.5705434740973279,
+        "recall": 0.6337386018237082,
+        "map50": 0.5874744062879207,
+        "map50_95": 0.369908706695241
+      },
+      "scope": "Historical test evaluation, not recomputed."
+    }
+  ],
+  "datasets": [
+    {
+      "dataset": "defect_detection",
+      "descriptor": {
+        "path": "data/raw/defect_detection.dvc",
+        "size_bytes": 128,
+        "sha256": "08f8c52beeecba267573048d30a29e80d27d9f3f9ab893bcf03f566b60c28dd0"
+      },
+      "directory_manifest_md5": "44b5d733bfda5f8ca78d212dabacbd14.dir",
+      "tracked_size_bytes": 1430688115,
+      "tracked_file_count": 45688,
+      "data_bundled": false
+    },
+    {
+      "dataset": "external_validation",
+      "descriptor": {
+        "path": "data/raw/external_validation.dvc",
+        "size_bytes": 127,
+        "sha256": "4a79fd2b85aefe64002f80d0b817f18c4cf211ba517dc2a561f8c8b5b569bfe3"
+      },
+      "directory_manifest_md5": "963e4f3d51205c0e7d619005f8d5b54e.dir",
+      "tracked_size_bytes": 3097999,
+      "tracked_file_count": 3675,
+      "data_bundled": false
+    },
+    {
+      "dataset": "infrared_solar_modules",
+      "descriptor": {
+        "path": "data/raw/infrared_solar_modules.dvc",
+        "size_bytes": 128,
+        "sha256": "ff7646961e8b299d8a3c893d9342956297ea3e9e8188d74745cda2809f7b5f1f"
+      },
+      "directory_manifest_md5": "0f3e45daedb67adb15943d127335f68a.dir",
+      "tracked_size_bytes": 15499846,
+      "tracked_file_count": 3,
+      "data_bundled": false
+    },
+    {
+      "dataset": "panel_detection",
+      "descriptor": {
+        "path": "data/raw/panel_detection.dvc",
+        "size_bytes": 123,
+        "sha256": "21b6f78032a67608b74961b96e923a0633db82713d2321a91c11f909e68c7348"
+      },
+      "directory_manifest_md5": "012e268f0e04807d9d4db7e684491046.dir",
+      "tracked_size_bytes": 16262925,
+      "tracked_file_count": 704,
+      "data_bundled": false
+    },
+    {
+      "dataset": "pvf10",
+      "descriptor": {
+        "path": "data/raw/pvf10.dvc",
+        "size_bytes": 114,
+        "sha256": "f711edfeebcf84eaca0033b2d7bf26bcc7e6a7293ccea56ee24e07a1c3115bad"
+      },
+      "directory_manifest_md5": "3a14ee0920d7f86565deb0178cf5023e.dir",
+      "tracked_size_bytes": 172723442,
+      "tracked_file_count": 254,
+      "data_bundled": false
+    },
+    {
+      "dataset": "rgb_thermal",
+      "descriptor": {
+        "path": "data/raw/rgb_thermal.dvc",
+        "size_bytes": 119,
+        "sha256": "0422b4643ed2e11d6b346182beec3d7426c2520ab108afce5f5c1aa1d37c9d75"
+      },
+      "directory_manifest_md5": "c189eb97f942f911b06d0bbc97a75bcd.dir",
+      "tracked_size_bytes": 4253227949,
+      "tracked_file_count": 3,
+      "data_bundled": false
+    },
+    {
+      "dataset": "thermal_json_samples",
+      "descriptor": {
+        "path": "data/raw/thermal_json_samples.dvc",
+        "size_bytes": 127,
+        "sha256": "84790209eac07f1e43b2997359fec24f41b572abf875352613cf8efbf619dd20"
+      },
+      "directory_manifest_md5": "d18d0a365efdc8a37c61caeba6fd95b3.dir",
+      "tracked_size_bytes": 44297448,
+      "tracked_file_count": 40,
+      "data_bundled": false
+    }
+  ],
+  "pvf10_grouped_split": {
+    "source": {
+      "path": "data/processed/pvf10_grouped/split_summary.json",
+      "size_bytes": 744,
+      "sha256": "5f0e48513114b3daa8af844f5ae0282250498f28529d7c06248bcf5828b14332"
+    },
+    "recorded_summary": {
+      "train": {
+        "images": 4485,
+        "classes": {
+          "0": 314,
+          "1": 108,
+          "2": 327,
+          "3": 661,
+          "4": 745,
+          "5": 228,
+          "6": 357,
+          "7": 49,
+          "8": 470,
+          "9": 1226
+        },
+        "groups": 988
+      },
+      "val": {
+        "images": 533,
+        "classes": {
+          "0": 43,
+          "1": 15,
+          "2": 38,
+          "3": 59,
+          "4": 91,
+          "5": 27,
+          "6": 35,
+          "7": 9,
+          "8": 71,
+          "9": 145
+        },
+        "groups": 124
+      },
+      "test": {
+        "images": 559,
+        "classes": {
+          "0": 20,
+          "1": 8,
+          "2": 45,
+          "3": 80,
+          "4": 110,
+          "5": 48,
+          "6": 35,
+          "7": 13,
+          "8": 54,
+          "9": 146
+        },
+        "groups": 124
+      }
+    },
+    "scope": "Prepared grouped split, distinct from the raw 254-file DVC pointer; contents not bundled."
+  },
+  "recorded_mlflow": {
+    "registry": [
+      {
+        "name": "SolarVision-YOLO11n-Defect-Detection",
+        "version": 1,
+        "stage": "None",
+        "status": "READY",
+        "run_id": "84f053fc93e9478888e4cc71439df218"
+      },
+      {
+        "name": "SolarVision-YOLO11n-Panel-Detection",
+        "version": 1,
+        "stage": "None",
+        "status": "READY",
+        "run_id": "87c4082f861447ecafac3c3bc150bb72"
+      },
+      {
+        "name": "SolarVision-ViT-Tiny-PVF10",
+        "version": 1,
+        "stage": "None",
+        "status": "READY",
+        "run_id": "c0b6adae9c18495e9e7f7d3621c4c11d"
+      },
+      {
+        "name": "SolarVision-ResNet18-PVF10",
+        "version": 1,
+        "stage": "None",
+        "status": "READY",
+        "run_id": "de01e665d2864cbcae311848d022e92b"
+      }
+    ],
+    "registered_version_count": 4,
+    "recorded_experiment_count": 3,
+    "recorded_run_count": 6,
+    "source": "Sanitized snapshot of historical local SQLite metadata; not tracking-server availability.",
+    "database_bundled": false,
+    "tracking_http_tested": false
+  },
+  "historical_training_csvs": [
+    {
+      "path": "runs/detect/runs/solarvision/panel_detection_full/results.csv",
+      "size_bytes": 6183,
+      "sha256": "7c75fb08ced9b3fc3202a6e8892f1905e8c05f2dddf2b3d8185b5edfc4d383e7",
+      "record_count": 50,
+      "minimum_recorded_epoch": 1,
+      "maximum_recorded_epoch": 50,
+      "last_numeric_row": {
+        "epoch": 50.0,
+        "time": 349.903,
+        "train/box_loss": 0.54023,
+        "train/cls_loss": 0.45341,
+        "train/dfl_loss": 0.83219,
+        "metrics/precision(B)": 0.99327,
+        "metrics/recall(B)": 0.9897,
+        "metrics/mAP50(B)": 0.99488,
+        "metrics/mAP50-95(B)": 0.88797,
+        "val/box_loss": 0.47774,
+        "val/cls_loss": 0.39672,
+        "val/dfl_loss": 0.83527,
+        "lr/pg0": 2.98e-05,
+        "lr/pg1": 2.98e-05,
+        "lr/pg2": 2.98e-05
+      },
+      "scope": "Historical training/validation CSV; no active training."
+    },
+    {
+      "path": "runs/detect/runs/solarvision/panel_detection_pilot/results.csv",
+      "size_bytes": 553,
+      "sha256": "1a8e309be2058a91c15cffa467b458672c07b4dd6101c9e1b232c37098625e0c",
+      "record_count": 3,
+      "minimum_recorded_epoch": 1,
+      "maximum_recorded_epoch": 3,
+      "last_numeric_row": {
+        "epoch": 3.0,
+        "time": 40.7496,
+        "train/box_loss": 0.85864,
+        "train/cls_loss": 1.01302,
+        "train/dfl_loss": 0.93351,
+        "metrics/precision(B)": 0.97657,
+        "metrics/recall(B)": 0.57941,
+        "metrics/mAP50(B)": 0.8991,
+        "metrics/mAP50-95(B)": 0.73155,
+        "val/box_loss": 0.83178,
+        "val/cls_loss": 1.84188,
+        "val/dfl_loss": 0.90387,
+        "lr/pg0": 0.00068,
+        "lr/pg1": 0.00068,
+        "lr/pg2": 0.00068
+      },
+      "scope": "Historical training/validation CSV; no active training."
+    },
+    {
+      "path": "runs/solarvision/defect_detection_full-2/results.csv",
+      "size_bytes": 6197,
+      "sha256": "939dfd8adede8a8b280fb967f39f42981ddb5c09a0e524cac36eb17b5009abe1",
+      "record_count": 50,
+      "minimum_recorded_epoch": 1,
+      "maximum_recorded_epoch": 50,
+      "last_numeric_row": {
+        "epoch": 50.0,
+        "time": 25625.4,
+        "train/box_loss": 1.56288,
+        "train/cls_loss": 1.10225,
+        "train/dfl_loss": 1.15544,
+        "metrics/precision(B)": 0.5764,
+        "metrics/recall(B)": 0.63723,
+        "metrics/mAP50(B)": 0.5978,
+        "metrics/mAP50-95(B)": 0.33432,
+        "val/box_loss": 1.53415,
+        "val/cls_loss": 1.2713,
+        "val/dfl_loss": 1.07652,
+        "lr/pg0": 2.98e-05,
+        "lr/pg1": 2.98e-05,
+        "lr/pg2": 2.98e-05
+      },
+      "scope": "Historical training/validation CSV; no active training."
+    },
+    {
+      "path": "runs/solarvision/defect_detection_full/results.csv",
+      "size_bytes": 563,
+      "sha256": "b5107fdae81094a5eb09d3160134362eb2f8e5f64c0927f48beb0fa92063945d",
+      "record_count": 3,
+      "minimum_recorded_epoch": 1,
+      "maximum_recorded_epoch": 3,
+      "last_numeric_row": {
+        "epoch": 3.0,
+        "time": 1527.15,
+        "train/box_loss": 1.88947,
+        "train/cls_loss": 1.73136,
+        "train/dfl_loss": 1.3415,
+        "metrics/precision(B)": 0.40061,
+        "metrics/recall(B)": 0.45414,
+        "metrics/mAP50(B)": 0.37527,
+        "metrics/mAP50-95(B)": 0.19775,
+        "val/box_loss": 1.65204,
+        "val/cls_loss": 1.72159,
+        "val/dfl_loss": 1.19751,
+        "lr/pg0": 0.000960281,
+        "lr/pg1": 0.000960281,
+        "lr/pg2": 0.000972695
+      },
+      "scope": "Historical training/validation CSV; no active training."
+    },
+    {
+      "path": "runs/solarvision/defect_detection_pilot/results.csv",
+      "size_bytes": 557,
+      "sha256": "408631a12566f22ea41a1a31b0f272065c279c8d8c482f44e9f33fe2029c4fe5",
+      "record_count": 3,
+      "minimum_recorded_epoch": 1,
+      "maximum_recorded_epoch": 3,
+      "last_numeric_row": {
+        "epoch": 3.0,
+        "time": 1894.72,
+        "train/box_loss": 1.8933,
+        "train/cls_loss": 1.69531,
+        "train/dfl_loss": 1.37972,
+        "metrics/precision(B)": 0.40615,
+        "metrics/recall(B)": 0.47925,
+        "metrics/mAP50(B)": 0.38299,
+        "metrics/mAP50-95(B)": 0.19322,
+        "val/box_loss": 1.75625,
+        "val/cls_loss": 1.72295,
+        "val/dfl_loss": 1.22794,
+        "lr/pg0": 0.00068,
+        "lr/pg1": 0.00068,
+        "lr/pg2": 0.00068
+      },
+      "scope": "Historical training/validation CSV; no active training."
+    }
+  ],
+  "dashboard_snapshot": {
+    "path": "configs/dashboard-snapshot.json",
+    "size_bytes": 22361,
+    "sha256": "2ca1f8d5c8c4ad2f093f46a9830f31068dcc79766cf1a4d4876b63deb5888ce9",
+    "generated_at": "2026-11-22T11:29:54.955197+00:00",
+    "schema_version": 1,
+    "source_count": 26,
+    "payload_sha256": "7388a3524fcb6edf4bb25b7526775cb8ffd00a424964731e9bdfca973258b2b3",
+    "manifest_sha256": "ad50568ae397ebfb5d7ddb4e60cebcbe674ccbba0aeedb0c151c8bc1247d1c4f",
+    "freshness_threshold_seconds": 2592000,
+    "integrity_is_publisher_authentication": false,
+    "configured_does_not_prove_remote_access_or_sync": true
+  },
+  "containers": {
+    "base_images": {
+      "python": "python:3.11-slim@sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535",
+      "node": "node:22-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee",
+      "bun": "oven/bun:1.4.4@sha256:1d22548f177f4ff38e0c15baa3c2c46c6c2060ba2d1bc573bb4720b407548f1d"
+    },
+    "local_phase4_candidates": [
+      {
+        "tags": [
+          "solarvision-api:phase4-ci-fix-20261123"
+        ],
+        "docker_reported_id": "sha256:a66fb8c6743169c2772e1154a3fa67b055cf7a2c87d6bb5df9077844dec2c00b",
+        "size_bytes": 2736924255,
+        "os": "linux",
+        "architecture": "amd64",
+        "published_or_deployed": false
+      },
+      {
+        "tags": [
+          "solarvision-frontend:phase4-ci-fix-20261123"
+        ],
+        "docker_reported_id": "sha256:21ab8825a03cbe7cd8aba968efbf2b106e7afc3e9045d7506766394e2f65fad4",
+        "size_bytes": 331674385,
+        "os": "linux",
+        "architecture": "amd64",
+        "published_or_deployed": false
+      }
+    ],
+    "local_candidate_evidence": "reports/audits/2026-11-23-phase4-ci-fix-evidence/docker/image-validation.json",
+    "github_runner_ephemeral_images": [
+      {
+        "tag": "solarvision-api:ci",
+        "image_id_written_in_job_log": "sha256:4f33e4b72bf255f55087dd7416fe5d8fda4904c77355ff2acf41c1e909dac791",
+        "published_or_deployed": false
+      },
+      {
+        "tag": "solarvision-frontend:ci",
+        "image_id_written_in_job_log": "sha256:e82210d451e8eee180ec218ee0f0cb7bc1ccbf1c639cde504d7ad3f46601b6f4",
+        "published_or_deployed": false
+      }
+    ],
+    "runner_image_evidence": {
+      "path": "reports/audits/2026-11-23-pillow-publication-evidence/ci/final/job-137652795931.log",
+      "size_bytes": 115147,
+      "sha256": "4c4ee44f6cc8c5f86a299d70cee5057956a22b78b01c47cb1d8692ba98df98e0"
+    },
+    "digest_semantics": "Docker reported IDs, platform manifests and config digests are distinct. Local and runner IDs are not asserted equal."
+  },
+  "kubernetes_historical": {
+    "phase3_validation_date": "2026-11-21",
+    "phase3_images": [
+      "solarvision-api:postfix-20261121",
+      "solarvision-frontend:postfix-20261121"
+    ],
+    "api_generation": 4,
+    "frontend_generation": 2,
+    "phase3_ready_replicas": {
+      "api": 1,
+      "frontend": 1
+    },
+    "api_probes": {
+      "startup": "/health",
+      "liveness": "/health",
+      "readiness": "/ready"
+    },
+    "history_pvc_capacity": "1Gi",
+    "history_pvc_access_mode": "ReadWriteOnce",
+    "history_records_after_phase3": 21,
+    "older_records_preserved": 17,
+    "last_saved_read_only_observation_at": "2026-11-23T10:59:07.0812326Z",
+    "last_saved_observation": {
+      "api_ready_replicas": 1,
+      "frontend_ready_replicas": 1,
+      "pod_restart_counts": [
+        1,
+        1
+      ]
+    },
+    "evidence": "reports/audits/2026-11-23-phase4-ci-fix-evidence/docker/kubernetes-read-only-preservation.json",
+    "no_phase5_cluster_command_executed": true,
+    "pillow_fix_deployed_to_cluster": false,
+    "scope": "Historical dated evidence only; no live availability assertion made in phase5."
+  },
+  "reproduction_limits": [
+    "No retraining or new scientific evaluation.",
+    "No DVC remote transfer/connectivity/synchronization verified.",
+    "No MLflow HTTP tracking-server verification.",
+    "ONNX evidence: three checker/CPU smoke tests, no exhaustive parity.",
+    "No model/data/store contents or private audit exports bundled.",
+    "Local audit reference files may be absent from a public clone; their hashes identify retained evidence."
+  ],
+  "public_source_config_hashes": [
+    {
+      "path": "Dockerfile",
+      "size_bytes": 1652,
+      "sha256": "fed219e1aa90b7960c19e9d2ab9eb04b54662f29dcbee258a5fcbab2115fce12"
+    },
+    {
+      "path": "frontend/Dockerfile",
+      "size_bytes": 912,
+      "sha256": "ba01ede16bfd189b9db80e2de44482a7e19afa88a6267b88aa00fb907aff03b6"
+    },
+    {
+      "path": ".dockerignore",
+      "size_bytes": 303,
+      "sha256": "442c0ecea83c124c4128b3e9726e7f017c0a610bf598055c4e83dbb9830d46a4"
+    },
+    {
+      "path": "compose.yaml",
+      "size_bytes": 2402,
+      "sha256": "a475cc4737689b00fda6ce53830dbb7d071b2333a4eb79049d7384c999002b61"
+    },
+    {
+      "path": "kubernetes/solarvision-api.yaml",
+      "size_bytes": 3404,
+      "sha256": "025b532e1883fba57954e92901d513947f8944830a7fab6d0b08d7cea801d80c"
+    },
+    {
+      "path": "kubernetes/solarvision-frontend.yaml",
+      "size_bytes": 1864,
+      "sha256": "fc4e065a342832b1b7a31e64f7c361d540e0ec3df40e8921652b821af3e807ac"
+    },
+    {
+      "path": ".gitattributes",
+      "size_bytes": 914,
+      "sha256": "e0cdbddf795cbec25897cf797e1c6e2f188c802146fee7cd19f5af0f0074aeea"
+    },
+    {
+      "path": "src/api/main.py",
+      "size_bytes": 11160,
+      "sha256": "35b6a62166652e1d2d4d3dcf6cae4e6517c426dc35662be28661f99673b4f03c"
+    },
+    {
+      "path": "src/inference/pipeline.py",
+      "size_bytes": 3421,
+      "sha256": "60ffc7ca338b4317ca8240b2a3fdce16bb66a2ec7a2ff715cc4e9b806a4fc70a"
+    },
+    {
+      "path": "scripts/build_dashboard_snapshot.py",
+      "size_bytes": 2882,
+      "sha256": "c34d1063c9b53df2a38fd37613240ddd77bbd30ce37bf15c7aabc420ecb40cde"
+    },
+    {
+      "path": "scripts/check_public_snapshot.py",
+      "size_bytes": 3149,
+      "sha256": "5f2521bc3b53b5b537e77269556d6c196cc00e079e3b37bd90e9e2a81f07a87e"
+    },
+    {
+      "path": "scripts/ci_smoke_images.py",
+      "size_bytes": 4996,
+      "sha256": "f3f057e6ae468dc7bbc65cded0f865c0eccb6696a4129967c3b6acc2fff23c0a"
+    }
+  ]
+}

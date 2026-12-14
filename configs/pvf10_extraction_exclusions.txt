@@ -1,0 +1,3 @@
+# Archive members NOT extracted into data/interim/pvf10 (absent from the historical extraction;
+# the original reason was not documented). One path per line, relative to the archive root.
+PVF-10/PVF_10_Ori/test/10healthy panel/DJI_20230227163409_0290_T_000008.tif

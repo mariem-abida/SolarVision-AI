@@ -1,0 +1,397 @@
+{
+  "source": "annexes/scientific-evidence.json",
+  "source_sha256": "f690fd224c2a1b84aacb5ef78d02437d109287b38f05a9741dee698abd448391",
+  "renderer": "matplotlib",
+  "matplotlib_version": "3.11.2",
+  "new_training": false,
+  "new_evaluation": false,
+  "figures": [
+    {
+      "id": "07-detection-benchmarks",
+      "title": "Détection : évaluations de test enregistrées",
+      "caption": "Deux tâches et corpus distincts : comparaison descriptive, pas compétition contrôlée entre architectures. Les barres reprennent les JSON existants, sans réévaluation.",
+      "sources": [
+        "reports/detection/panel/test_metrics.json",
+        "reports/detection/defect/test_metrics.json"
+      ],
+      "plotted_values": {
+        "map50": [
+          0.9947295494872247,
+          0.5874744062879207
+        ],
+        "map50_95": [
+          0.8775077829952705,
+          0.369908706695241
+        ]
+      },
+      "svg_sha256": "2e0258e7f4caa7968bcd634a4e358b2d42749591bf3fcd0855e6a1418b8c1851",
+      "png_sha256": "da6d0c7cce8d545c57667f7468a0b957e1684f05222aefe65b05b166a68da78a"
+    },
+    {
+      "id": "08-classification-benchmarks",
+      "title": "Classification : test groupé PVF-10",
+      "caption": "Même test groupé de 559 images. Résultats des checkpoints existants ; aucune répétition multi-seeds ni estimation de significativité nouvelle.",
+      "sources": [
+        "reports/classification/resnet18/test_metrics.json",
+        "reports/classification/vit_tiny/test_metrics.json"
+      ],
+      "plotted_values": {
+        "accuracy": [
+          0.9069767441860465,
+          0.8676207513416816
+        ],
+        "macro_f1": [
+          0.8502329882415948,
+          0.8071172547462255
+        ]
+      },
+      "svg_sha256": "c6459491af7eb7bddd4a34a0f55ca52d08380aaf758af8a5367add71e4871f8c",
+      "png_sha256": "48a06e333e00372bc867dd0296ae52503aec7ca031a5ff5cc52b6b2c3980028d"
+    },
+    {
+      "id": "09-defect-validation-history",
+      "title": "YOLO Defect : historique de validation",
+      "caption": "50 lignes numériques du CSV historique. Ce sont des scores de validation, pas la courbe du jeu de test. L’époque interne exacte de best.pt n’est pas déduite du maximum d’une métrique.",
+      "sources": [
+        "runs/solarvision/defect_detection_full-2/results.csv"
+      ],
+      "plotted_values": {
+        "epochs": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0,
+          9.0,
+          10.0,
+          11.0,
+          12.0,
+          13.0,
+          14.0,
+          15.0,
+          16.0,
+          17.0,
+          18.0,
+          19.0,
+          20.0,
+          21.0,
+          22.0,
+          23.0,
+          24.0,
+          25.0,
+          26.0,
+          27.0,
+          28.0,
+          29.0,
+          30.0,
+          31.0,
+          32.0,
+          33.0,
+          34.0,
+          35.0,
+          36.0,
+          37.0,
+          38.0,
+          39.0,
+          40.0,
+          41.0,
+          42.0,
+          43.0,
+          44.0,
+          45.0,
+          46.0,
+          47.0,
+          48.0,
+          49.0,
+          50.0
+        ],
+        "metrics/mAP50(B)": [
+          0.34705,
+          0.29291,
+          0.37527,
+          0.38871,
+          0.44043,
+          0.44325,
+          0.42926,
+          0.44682,
+          0.4776,
+          0.49287,
+          0.50529,
+          0.53159,
+          0.52356,
+          0.49346,
+          0.54154,
+          0.53749,
+          0.53709,
+          0.56009,
+          0.56628,
+          0.55675,
+          0.56091,
+          0.55889,
+          0.57456,
+          0.58231,
+          0.58037,
+          0.59029,
+          0.58602,
+          0.5887,
+          0.58324,
+          0.58682,
+          0.59027,
+          0.59469,
+          0.59409,
+          0.58865,
+          0.58754,
+          0.58979,
+          0.59328,
+          0.5972,
+          0.59769,
+          0.59751,
+          0.59719,
+          0.59703,
+          0.59747,
+          0.59806,
+          0.59825,
+          0.5986,
+          0.59827,
+          0.59771,
+          0.5972,
+          0.5978
+        ],
+        "metrics/mAP50-95(B)": [
+          0.17508,
+          0.15339,
+          0.19775,
+          0.19572,
+          0.22589,
+          0.22248,
+          0.22338,
+          0.23635,
+          0.25682,
+          0.2537,
+          0.27302,
+          0.29225,
+          0.27419,
+          0.26633,
+          0.29928,
+          0.29194,
+          0.29705,
+          0.30532,
+          0.31658,
+          0.30538,
+          0.30838,
+          0.31216,
+          0.31137,
+          0.32123,
+          0.32106,
+          0.32641,
+          0.32501,
+          0.3278,
+          0.32556,
+          0.32729,
+          0.32854,
+          0.33218,
+          0.33367,
+          0.33263,
+          0.33224,
+          0.33354,
+          0.33554,
+          0.33694,
+          0.33705,
+          0.33684,
+          0.33551,
+          0.3352,
+          0.33511,
+          0.33477,
+          0.33489,
+          0.33514,
+          0.33491,
+          0.33477,
+          0.33408,
+          0.33432
+        ]
+      },
+      "svg_sha256": "4c8b87fd9de60146659506eaa48e30bff21e5e31ad00fd2164715cbb168fc98f",
+      "png_sha256": "b5d1f2f94a7b12b608b9d2ef27f88fb13277be4b33d3eb1797e29eb76a890c5a"
+    },
+    {
+      "id": "10-classification-class-f1",
+      "title": "F1 par classe : rapports de test existants",
+      "caption": "Scores TXT déjà arrondis, supports du test groupé. La classe break ne compte que huit exemples ; aucun intervalle de confiance n’a été fabriqué.",
+      "sources": [
+        "reports/classification/resnet18/classification_report.txt",
+        "reports/classification/vit_tiny/classification_report.txt"
+      ],
+      "plotted_values": {
+        "resnet18": [
+          {
+            "class_id": 0,
+            "class_name": "bottom dirt",
+            "precision_reported": 0.86,
+            "recall_reported": 0.9,
+            "f1_reported": 0.88,
+            "support": 20
+          },
+          {
+            "class_id": 1,
+            "class_name": "break",
+            "precision_reported": 0.55,
+            "recall_reported": 0.75,
+            "f1_reported": 0.63,
+            "support": 8
+          },
+          {
+            "class_id": 2,
+            "class_name": "debris cover",
+            "precision_reported": 0.71,
+            "recall_reported": 0.89,
+            "f1_reported": 0.79,
+            "support": 45
+          },
+          {
+            "class_id": 3,
+            "class_name": "junction box heat",
+            "precision_reported": 1.0,
+            "recall_reported": 0.99,
+            "f1_reported": 0.99,
+            "support": 80
+          },
+          {
+            "class_id": 4,
+            "class_name": "hot cell",
+            "precision_reported": 0.96,
+            "recall_reported": 0.87,
+            "f1_reported": 0.91,
+            "support": 110
+          },
+          {
+            "class_id": 5,
+            "class_name": "shadow",
+            "precision_reported": 0.87,
+            "recall_reported": 0.81,
+            "f1_reported": 0.84,
+            "support": 48
+          },
+          {
+            "class_id": 6,
+            "class_name": "short circuit panel",
+            "precision_reported": 0.87,
+            "recall_reported": 0.74,
+            "f1_reported": 0.8,
+            "support": 35
+          },
+          {
+            "class_id": 7,
+            "class_name": "string short circuit",
+            "precision_reported": 0.67,
+            "recall_reported": 0.77,
+            "f1_reported": 0.71,
+            "support": 13
+          },
+          {
+            "class_id": 8,
+            "class_name": "substring open circuit",
+            "precision_reported": 0.98,
+            "recall_reported": 1.0,
+            "f1_reported": 0.99,
+            "support": 54
+          },
+          {
+            "class_id": 9,
+            "class_name": "healthy panel",
+            "precision_reported": 0.95,
+            "recall_reported": 0.95,
+            "f1_reported": 0.95,
+            "support": 146
+          }
+        ],
+        "vit_tiny": [
+          {
+            "class_id": 0,
+            "class_name": "bottom dirt",
+            "precision_reported": 0.89,
+            "recall_reported": 0.85,
+            "f1_reported": 0.87,
+            "support": 20
+          },
+          {
+            "class_id": 1,
+            "class_name": "break",
+            "precision_reported": 0.42,
+            "recall_reported": 0.62,
+            "f1_reported": 0.5,
+            "support": 8
+          },
+          {
+            "class_id": 2,
+            "class_name": "debris cover",
+            "precision_reported": 0.71,
+            "recall_reported": 0.82,
+            "f1_reported": 0.76,
+            "support": 45
+          },
+          {
+            "class_id": 3,
+            "class_name": "junction box heat",
+            "precision_reported": 0.94,
+            "recall_reported": 0.99,
+            "f1_reported": 0.96,
+            "support": 80
+          },
+          {
+            "class_id": 4,
+            "class_name": "hot cell",
+            "precision_reported": 0.88,
+            "recall_reported": 0.82,
+            "f1_reported": 0.85,
+            "support": 110
+          },
+          {
+            "class_id": 5,
+            "class_name": "shadow",
+            "precision_reported": 0.81,
+            "recall_reported": 0.79,
+            "f1_reported": 0.8,
+            "support": 48
+          },
+          {
+            "class_id": 6,
+            "class_name": "short circuit panel",
+            "precision_reported": 0.83,
+            "recall_reported": 0.83,
+            "f1_reported": 0.83,
+            "support": 35
+          },
+          {
+            "class_id": 7,
+            "class_name": "string short circuit",
+            "precision_reported": 0.62,
+            "recall_reported": 0.62,
+            "f1_reported": 0.62,
+            "support": 13
+          },
+          {
+            "class_id": 8,
+            "class_name": "substring open circuit",
+            "precision_reported": 0.96,
+            "recall_reported": 1.0,
+            "f1_reported": 0.98,
+            "support": 54
+          },
+          {
+            "class_id": 9,
+            "class_name": "healthy panel",
+            "precision_reported": 0.92,
+            "recall_reported": 0.88,
+            "f1_reported": 0.9,
+            "support": 146
+          }
+        ]
+      },
+      "svg_sha256": "a714016c622816985f744c867da96b7e79f8d208a18889775e50c8b193f1c86b",
+      "png_sha256": "10ca6f0d357ba22e3139acd156b4fa5d4e809538e59fdffd7a60b279ee6c5f8c"
+    }
+  ]
+}

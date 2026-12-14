@@ -1,0 +1,432 @@
+{
+ "uid": "sv-pipeline",
+ "title": "SolarVision - MLOps Pipeline Monitoring",
+ "description": "Prefect runs, Continuous Training ledger (real vs test scope), registry candidates, promotions and rollbacks, local deployments.",
+ "tags": [
+  "solarvision"
+ ],
+ "timezone": "browser",
+ "schemaVersion": 39,
+ "version": 1,
+ "editable": false,
+ "refresh": "15s",
+ "time": {
+  "from": "now-1h",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "stat",
+   "title": "Exporter sources readable",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 3
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_exporter_source_up",
+     "legendFormat": "",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "DOWN",
+         "color": "red"
+        },
+        "1": {
+         "text": "UP",
+         "color": "green"
+        }
+       }
+      }
+     ],
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "green",
+        "value": 1
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 2,
+   "type": "barchart",
+   "title": "Prefect flow runs by state (last 24 h)",
+   "description": "All Prefect runs of the server (validation runs included: Prefect does not label them)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 3,
+    "w": 12,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "sum by (flow, state)(solarvision_prefect_flow_runs)",
+     "legendFormat": "{{flow}} {{state}}",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 3,
+   "type": "bargauge",
+   "title": "Last finished run duration",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 3,
+    "w": 12,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_prefect_last_flow_duration_seconds",
+     "legendFormat": "{{flow}}",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 4,
+   "type": "table",
+   "title": "CT events (scope = real | test)",
+   "description": "Test-scope rows are validation evidence; only scope=real is production activity",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 12,
+    "w": 14,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_ct_events_total",
+     "legendFormat": "",
+     "refId": "A",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "Candidates by eligibility",
+   "description": "promotion.eligible tag of registered versions: accepted (eligible) vs rejected (ineligible)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 14,
+    "y": 12,
+    "w": 5,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "sum by (eligibility)(solarvision_registry_versions)",
+     "legendFormat": "{{eligibility}}",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 6,
+   "type": "stat",
+   "title": "Champion version per model",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 19,
+    "y": 12,
+    "w": 5,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_registry_champion_version",
+     "legendFormat": "{{model}}",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 7,
+   "type": "stat",
+   "title": "Promotions (CT, real)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 21,
+    "w": 6,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "sum(solarvision_ct_events_total{outcome=~\"promoted.*\", scope=\"real\"}) or vector(0)",
+     "legendFormat": "",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 8,
+   "type": "stat",
+   "title": "Rollbacks (CT, real)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 21,
+    "w": 6,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "sum(solarvision_ct_events_total{outcome=~\"rolled_back.*\", scope=\"real\"}) or vector(0)",
+     "legendFormat": "",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 9,
+   "type": "stat",
+   "title": "Failed CT events (real)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 21,
+    "w": 6,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "sum(solarvision_ct_events_total{status=\"failed\", scope=\"real\"}) or vector(0)",
+     "legendFormat": "",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 10,
+   "type": "stat",
+   "title": "Duplicate deliveries ignored",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 21,
+    "w": 6,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_ct_duplicate_deliveries_total",
+     "legendFormat": "",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 11,
+   "type": "table",
+   "title": "Local deployments (CD records)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "solarvision-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 26,
+    "w": 24,
+    "h": 7
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "solarvision-prom"
+     },
+     "expr": "solarvision_deploy_events_total",
+     "legendFormat": "",
+     "refId": "A",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  }
+ ],
+ "templating": {
+  "list": []
+ },
+ "annotations": {
+  "list": []
+ }
+}

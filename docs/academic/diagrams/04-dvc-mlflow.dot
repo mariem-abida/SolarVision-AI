@@ -1,0 +1,22 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad="0.18", nodesep="0.28", ranksep="0.52", fontname="Arial"];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=13, fontcolor="#10273d", margin="0.16,0.12", penwidth=1];
+  edge [fontname="Arial", fontsize=10, color="#647b8a", fontcolor="#455b69", arrowsize=0.65, penwidth=1];
+  git [label="Git\ncode / métadonnées / contrats", fillcolor="#f1f4fa", color="#869ab9"];
+  dvc [label="Descripteurs DVC\n7 datasets + 4 checkpoints", fillcolor="#f7f3e8", color="#b69c57"];
+  private [label="Artefacts privés locaux\ncorpus, poids, cache", fillcolor="#edf5f7", color="#7babb1"];
+  registry [label="MLflow local\n4 modèles enregistrés\nversion 1 / statut de registre", fillcolor="#edf5f7", color="#7babb1"];
+  csv [label="4 benchmarks / 5 CSV\nrapports historiques", fillcolor="#f7f3e8", color="#b69c57"];
+  snapshot [label="Snapshot public allowlisté\n26 sources + empreintes\nprovenance / fraîcheur", fillcolor="#f7f3e8", color="#b69c57"];
+  dashboard [label="Pages Model / Dataset / MLOps\nsources montées prioritaires", fillcolor="#f1f4fa", color="#869ab9"];
+  runtime [label="Pipeline de service\npoids locaux réels", fillcolor="#e8f1ef", color="#579285"];
+  remote [label="Remotes / MLflow HTTP\nconnectivité non vérifiée", fillcolor="#f5f1ec", color="#af916f"];
+  git -> dvc [label="", style="solid"];
+  dvc -> private [label="référence de contenu", style="solid"];
+  registry -> snapshot [label="extraction locale", style="solid"];
+  csv -> snapshot [label="", style="solid"];
+  dvc -> snapshot [label="", style="solid"];
+  snapshot -> dashboard [label="", style="solid"];
+  private -> runtime [label="lecture seule des poids", style="solid"];
+  dvc -> remote [label="configuration seulement", style="dashed"];
+}

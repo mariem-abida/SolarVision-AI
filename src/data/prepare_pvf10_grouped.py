@@ -6,10 +6,13 @@ import random
 import re
 import json
 
-SEED = 42
+from src.common import params as _params
 
-SOURCE = Path("data/processed/pvf10")
-DEST = Path("data/processed/pvf10_grouped")
+P = _params.load()
+SEED = P["seed"]
+
+SOURCE = Path(P["paths"]["pvf10_source"])
+DEST = Path(P["paths"]["pvf10_grouped"])
 
 EXTENSIONS = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp"}
 
